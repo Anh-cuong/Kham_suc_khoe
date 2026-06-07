@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoctorConnect - Đặt Lịch Khám Sức Khỏe Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --pr: #1a56a0; --pr-light: #3b82d4; --pr-pale: #e8f1fb; --pr-dark: #0f3872;
+  --ac: #e84393; --ac-light: #f472b6; --ac-pale: #fce7f3;
+  --teal: #0d9488; --teal-pale: #e0f7f5;
+  --n50: #f8fafc; --n100: #f1f5f9; --n200: #e2e8f0; --n300: #cbd5e1; --n500: #64748b; --n700: #334155; --n900: #0f172a;
+  --white: #fff;
+  --sh-sm: 0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh-md: 0 4px 16px rgba(0,0,0,.08);
+  --sh-lg: 0 12px 40px rgba(0,0,0,.12);
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px;
+  --font: 'Nunito', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--n50); color: var(--n900); line-height: 1.6; }
+
+/* ── HEADER ── */
+.header { background: var(--white); box-shadow: var(--sh-sm); padding: 12px 24px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; }
+.header-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: var(--pr); }
+.header-logo svg { width: 28px; height: 28px; fill: var(--pr); }
+.header-nav { display: flex; gap: 8px; margin-left: 24px; flex-wrap: wrap; }
+.header-nav button { background: none; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; font-family: var(--font); font-weight: 600; color: var(--n700); transition: all .2s; }
+.header-nav button:hover, .header-nav button.active { background: var(--pr-pale); color: var(--pr); }
+.header-right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+
+.btn { padding: 10px 20px; border-radius: var(--r-sm); font-family: var(--font); font-weight: 700; font-size: 14px; cursor: pointer; border: none; transition: all .2s; }
+.btn-primary { background: var(--pr); color: white; }
+.btn-primary:hover { background: var(--pr-dark); }
+.btn-outline { background: white; border: 2px solid var(--pr); color: var(--pr); }
+.btn-outline:hover { background: var(--pr-pale); }
+.btn-danger { background: #ef4444; color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-teal { background: var(--teal); color: white; }
+.btn-accent { background: var(--ac); color: white; }
+
+.avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--pr-pale); color: var(--pr); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+
+/* ── PAGE CONTAINER ── */
+.page { max-width: 1200px; margin: 0 auto; padding: 24px; display: none; }
+.page.active { display: block; }
+.page-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.page-sub { color: var(--n500); margin-bottom: 24px; }
+
+/* ── STEPPER ── */
+.stepper { display: flex; gap: 0; margin-bottom: 32px; background: var(--white); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-sm); }
+.step { flex: 1; padding: 16px; text-align: center; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--n500); border-bottom: 3px solid transparent; transition: all .2s; }
+.step.active { color: var(--pr); border-bottom-color: var(--pr); background: var(--pr-pale); }
+
+/* ── CARDS ── */
+.card { background: var(--white); border-radius: var(--r-lg); padding: 24px; box-shadow: var(--sh-sm); margin-bottom: 24px; }
+.card-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+/* ── CLINIC CARD ── */
+.clinic-card { background: var(--white); border-radius: var(--r-md); padding: 16px; cursor: pointer; border: 2px solid transparent; box-shadow: var(--sh-sm); transition: all .2s; position: relative; }
+.clinic-card:hover { box-shadow: var(--sh-md); }
+.clinic-card.selected { border-color: var(--pr); background: var(--pr-pale); }
+.clinic-name { font-weight: 800; font-size: 16px; }
+.clinic-badge-nearest { position: absolute; top: 12px; right: 12px; background: var(--ac); color: white; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.clinic-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: var(--n500); }
+.rating-star { color: #eab308; font-weight: 700; }
+.clinic-tag { background: var(--n100); padding: 2px 8px; border-radius: 10px; }
+.dist-badge { background: var(--pr-pale); color: var(--pr); padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+
+/* ── DOCTOR CARD ── */
+.doctor-card { display: flex; gap: 16px; padding: 16px; background: var(--white); border-radius: var(--r-md); cursor: pointer; border: 2px solid transparent; box-shadow: var(--sh-sm); transition: all .2s; align-items: center; }
+.doctor-card:hover { box-shadow: var(--sh-md); }
+.doctor-card.selected { border-color: var(--pr); background: var(--pr-pale); }
+.doctor-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: white; flex-shrink: 0; }
+.da-blue { background: #3b82f6; } .da-pink { background: #ec4899; } .da-teal { background: #14b8a6; } .da-orange { background: #f97316; }
+.doctor-name { font-weight: 800; font-size: 16px; }
+.doctor-spec { font-size: 13px; color: var(--n500); }
+.doctor-details { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--n500); margin-top: 4px; }
+.match-bar { margin-top: 8px; }
+.match-label { font-size: 12px; color: var(--n700); font-weight: 600; }
+.match-track { height: 6px; background: var(--n200); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.match-fill { height: 100%; background: linear-gradient(90deg, var(--ac), var(--pr)); border-radius: 3px; transition: width .3s; }
+.match-keywords { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.kw-tag { background: var(--teal-pale); color: var(--teal); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+
+/* ── TIME SLOTS ── */
+.time-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+.time-slot { text-align: center; padding: 10px; border: 2px solid var(--n200); border-radius: var(--r-sm); cursor: pointer; font-weight: 600; font-size: 13px; transition: all .2s; }
+.time-slot:hover { border-color: var(--pr); background: var(--pr-pale); }
+.time-slot.selected { background: var(--pr); color: white; border-color: var(--pr); }
+.time-slot.unavailable { background: var(--n100); color: var(--n300); cursor: not-allowed; text-decoration: line-through; }
+
+/* ── FORMS ── */
+.fg { margin-bottom: 16px; }
+.fl { font-size: 13px; font-weight: 700; color: var(--n700); margin-bottom: 6px; }
+.fi { width: 100%; padding: 12px; border: 2px solid var(--n200); border-radius: var(--r-sm); font-family: var(--font); font-size: 14px; transition: border .2s; }
+.fi:focus { outline: none; border-color: var(--pr); }
+.fi.valid { border-color: #10b981 !important; }
+.fi.invalid { border-color: #ef4444 !important; animation: shake 0.4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+/* ── TABLES ── */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--n200); }
+th { background: var(--n50); font-weight: 800; color: var(--n700); font-size: 12px; text-transform: uppercase; }
+tr:hover { background: var(--n50); }
+
+/* ── STATUS BADGE ── */
+.status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sd-confirmed { background: #22c55e; }
+.sd-pending { background: #eab308; }
+.sd-cancelled { background: #ef4444; }
+.status-confirmed { background: #dcfce7; color: #166534; }
+.status-pending { background: #fef9c3; color: #854d0e; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+
+/* ── MODAL / OVERLAY ── */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--white); border-radius: var(--r-xl); width: 90%; max-width: 960px; max-height: 90vh; overflow-y: auto; box-shadow: var(--sh-lg); }
+.modal-close { position: sticky; top: 16px; float: right; z-index: 10; background: var(--n100); border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* ── AUTH ── */
+.auth-modal { display: grid; grid-template-columns: 1fr 1fr; min-height: 500px; }
+.auth-left { background: linear-gradient(135deg, var(--pr-dark), var(--pr)); padding: 40px; display: flex; flex-direction: column; justify-content: center; color: white; border-radius: var(--r-xl) 0 0 var(--r-xl); }
+.auth-logo-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.auth-logo-icon svg { width: 40px; height: 40px; fill: white; }
+.auth-brand { font-size: 22px; font-weight: 800; }
+.auth-tagline { font-size: 12px; opacity: .7; }
+.auth-art { text-align: center; margin: 24px 0; }
+.doctor-img-placeholder { font-size: 80px; }
+.auth-art h2 { font-size: 22px; font-weight: 800; margin: 8px 0; }
+.auth-art p { font-size: 13px; opacity: .8; }
+.auth-right { padding: 40px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+.auth-tab { flex: 1; padding: 10px; text-align: center; border: none; background: var(--n100); border-radius: var(--r-sm); cursor: pointer; font-weight: 700; font-family: var(--font); font-size: 14px; }
+.auth-tab.active { background: var(--pr); color: white; }
+.auth-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.auth-sub { font-size: 13px; color: var(--n500); margin-bottom: 20px; }
+.auth-switch { font-size: 13px; color: var(--n500); text-align: center; margin-top: 16px; }
+.auth-switch a { color: var(--pr); font-weight: 700; cursor: pointer; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+.auth-forgot { font-size: 12px; text-align: right; margin-top: -8px; margin-bottom: 16px; }
+.auth-forgot a { color: var(--ac); cursor: pointer; text-decoration: none; font-weight: 600; }
+
+/* ── DOC DASHBOARD ── */
+.doc-modal { min-height: 560px; }
+.doc-header { background: linear-gradient(135deg, var(--pr-dark), var(--pr)); padding: 28px 32px; border-radius: var(--r-xl) var(--r-xl) 0 0; display: flex; align-items: center; gap: 18px; color: white; }
+.doc-avatar-lg { width: 70px; height: 70px; border-radius: 50%; background: rgba(255,255,255,.2); border: 3px solid rgba(255,255,255,.4); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+.doc-hinfo h2 { font-size: 20px; font-weight: 800; }
+.doc-hinfo p { font-size: 13px; opacity: .8; }
+.doc-badge { display: inline-block; background: rgba(255,255,255,.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 4px; }
+.doc-tabs { display: flex; gap: 4px; padding: 16px 32px; background: var(--n50); border-bottom: 1px solid var(--n200); }
+.doc-tab { padding: 8px 20px; border: none; background: none; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--n500); font-family: var(--font); border-bottom: 2px solid transparent; }
+.doc-tab.active { color: var(--pr); border-bottom-color: var(--pr); }
+.doc-tab-content { display: none; padding: 24px 32px; }
+.doc-tab-content.active { display: block; }
+
+/* ── STAT CARDS ── */
+.stat-card { background: var(--white); border-radius: var(--r-md); padding: 20px; box-shadow: var(--sh-sm); text-align: center; }
+.s-val { font-size: 36px; font-weight: 800; }
+.s-lbl { font-size: 13px; color: var(--n500); margin-top: 4px; }
+
+/* ── EDIT GROUP ── */
+.edit-group { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.edit-label { min-width: 160px; font-size: 13px; font-weight: 700; color: var(--n700); }
+.edit-input { flex: 1; padding: 8px 12px; border: 2px solid var(--n200); border-radius: var(--r-sm); font-family: var(--font); font-size: 13px; }
+.edit-input:disabled { background: var(--n50); color: var(--n500); }
+
+/* ── TOAST ── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 14px 20px; border-radius: var(--r-sm); color: white; font-weight: 700; font-size: 13px; box-shadow: var(--sh-md); animation: slideIn .3s; }
+.toast-success { background: #22c55e; }
+.toast-warn { background: #eab308; color: #333; }
+.toast-error { background: #ef4444; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ── AUDIT LOG TABLE ── */
+.log-table { font-size: 12px; }
+.log-table td { padding: 8px 12px; }
+
+/* ── MAPS & PAYMENT STYLES ── */
+.maps-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--pr); font-weight: 700;
+  cursor: pointer; text-decoration: none;
+  padding: 6px 12px; border: 1px solid var(--pr); border-radius: 20px;
+  transition: all .2s; margin-top: 10px;
+}
+.maps-link:hover { background: var(--pr); color: white; }
+.maps-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.payment-method {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border: 2px solid var(--n200); border-radius: var(--r-md);
+  cursor: pointer; transition: all .2s;
+}
+.payment-method:hover { border-color: var(--pr-light); }
+.payment-method.selected { border-color: var(--pr); background: var(--pr-pale); }
+
+.history-card {
+  background: var(--n50); padding: 14px; border-radius: var(--r-md);
+  border-left: 4px solid var(--pr); margin-bottom: 12px; box-shadow: var(--sh-sm);
+}
+.history-date { font-weight: 800; font-size: 12px; color: var(--n500); }
+.history-diag { font-weight: 700; font-size: 14px; color: var(--n900); margin: 4px 0; }
+.history-meds { font-size: 13px; color: var(--teal); }
+.history-follow { font-size: 12px; color: var(--ac); font-weight: 600; margin-top: 2px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .auth-modal { grid-template-columns: 1fr; }
+  .auth-left { border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 24px; }
+  .header-nav { display: none; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── SEARCH / FILTER BAR ── */
+.search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.search-bar input, .search-bar select { padding: 8px 12px; border: 2px solid var(--n200); border-radius: var(--r-sm); font-family: var(--font); font-size: 13px; }
+
+/* ── VITALS GRID ── */
+.vitals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.vital-item { background: var(--n50); padding: 12px; border-radius: var(--r-sm); text-align: center; }
+.vital-val { font-size: 20px; font-weight: 800; color: var(--pr); }
+.vital-lbl { font-size: 11px; color: var(--n500); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+    DoctorConnect
+  </div>
+  <nav class="header-nav" id="headerNav">
+    <button class="active" data-page="booking">📅 Đặt lịch</button>
+    <button data-page="appointments">📋 Quản lý lịch hẹn</button>
+    <button id="navHealthRecord" data-page="health-record" style="display:none">🩺 Sổ sức khỏe</button>
+    <button id="navAdmin" data-page="admin" style="display:none">⚙️ Admin</button>
+  </nav>
+  <div class="header-right">
+    <div id="headerAuth">
+      <button class="btn btn-primary btn-sm" onclick="openAuth()">🔐 Đăng nhập</button>
+    </div>
+    <div id="headerUser" style="display:none; display:flex; gap:12px; align-items:center;">
+      <span style="font-weight:700;font-size:14px" id="headerName"></span>
+      <span class="avatar-circle" id="headerAvatar"></span>
+      <button class="btn btn-outline btn-sm" id="btnDashboard" onclick="openDashboard()">📊 Bảng điều khiển</button>
+      <button class="btn btn-outline btn-sm" onclick="logout()">🚪 Đăng xuất</button>
+    </div>
+  </div>
+</header>
+
+<div class="page active" id="page-booking">
+  <h1 class="page-title">Đặt lịch khám sức khỏe</h1>
+  <p class="page-sub">Chọn phòng khám → Chọn bác sĩ → Chọn giờ → Xác nhận</p>
+
+  <div class="stepper" id="stepper">
+    <div class="step active" data-step="1">1. Chọn phòng khám</div>
+    <div class="step" data-step="2">2. Chọn bác sĩ</div>
+    <div class="step" data-step="3">3. Chọn thời gian</div>
+    <div class="step" data-step="4">4. Xác nhận & Thanh toán</div>
+  </div>
+
+  <div id="step1">
+    <div class="card">
+      <div class="card-title">🏥 Phòng khám gần bạn</div>
+      <div class="search-bar" style="margin-bottom: 16px;">
+        <input type="text" id="searchClinic" placeholder="🔍 Tìm phòng khám theo tên hoặc quận..." oninput="renderClinics()" style="width: 100%; max-width: 400px;">
+      </div>
+      <div class="grid-3" id="clinicsGrid"></div>
+      <div style="margin-top:16px;text-align:right">
+        <button class="btn btn-primary" onclick="goStep(2)">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2" style="display:none">
+    <div class="card">
+      <div class="card-title">🩺 Chọn bác sĩ</div>
+      <div style="margin-bottom:12px;font-size:13px;color:var(--n500)">Mô tả triệu chứng của bạn:</div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input type="text" class="fi" id="symptomInput" placeholder="Ví dụ: đau đầu, sốt, ho..." oninput="searchDoctors()" style="flex:1">
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px" id="quickSymptoms">
+        <button class="btn btn-sm" style="background:var(--n100);font-size:12px" onclick="addSymptom('sốt')">🤒 Sốt</button>
+        <button class="btn btn-sm" style="background:var(--n100);font-size:12px" onclick="addSymptom('ho')">😷 Ho</button>
+        <button class="btn btn-sm" style="background:var(--n100);font-size:12px" onclick="addSymptom('đau đầu')">🤕 Đau đầu</button>
+        <button class="btn btn-sm" style="background:var(--n100);font-size:12px" onclick="addSymptom('đau lưng')">🧎 Đau lưng</button>
+        <button class="btn btn-sm" style="background:var(--n100);font-size:12px" onclick="addSymptom('mất ngủ')">😴 Mất ngủ</button>
+        <button class="btn btn-sm" style="background:var(--n100);font-size:12px" onclick="addSymptom('đau ngực')">❤️ Đau ngực</button>
+      </div>
+      <div id="doctorsList"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:space-between">
+        <button class="btn btn-outline" onclick="goStep(1)">← Quay lại</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step3" style="display:none">
+    <div class="card">
+      <div class="card-title">🕐 Chọn thời gian khám</div>
+      <div class="fg">
+        <div class="fl">Ngày khám</div>
+        <input type="date" class="fi" id="pDate" onchange="updateTimeSlots()" style="max-width:250px">
+      </div>
+      <div class="time-slots" id="timeSlots"></div>
+      <div id="conflictAlert" style="color:#ef4444;font-size:13px;font-weight:600;margin-top:12px;display:none">⚠️ Bạn đã có lịch hẹn trùng giờ này!</div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:space-between">
+        <button class="btn btn-outline" onclick="goStep(2)">← Quay lại</button>
+        <button class="btn btn-primary" onclick="goStep(4)">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step4" style="display:none">
+    <div class="card">
+      <div class="card-title">📝 Thông tin bệnh nhân & Xác nhận</div>
+      <div class="grid-3">
+        <div class="fg"><div class="fl">Họ và tên *</div><input class="fi" id="pName" placeholder="Nguyễn Văn A"></div>
+        <div class="fg"><div class="fl">Số điện thoại *</div><input class="fi" id="pPhone" placeholder="09xxxxxxxx"></div>
+        <div class="fg"><div class="fl">Email</div><input class="fi" id="pEmail" type="email" placeholder="email@example.com"></div>
+        <div class="fg"><div class="fl">CCCD *</div><input class="fi" id="pCCCD" placeholder="001234567890"></div>
+        <div class="fg"><div class="fl">Triệu chứng</div><input class="fi" id="pSymptoms" placeholder="Mô tả triệu chứng"></div>
+      </div>
+      <div class="card-title" style="margin-top:20px">💉 Chỉ số sinh tồn (nếu có)</div>
+      <div class="vitals-grid">
+        <div class="vital-item"><div class="vital-lbl">Chiều cao (cm)</div><input class="fi" id="vHeight" type="number" placeholder="170" style="text-align:center"></div>
+        <div class="vital-item"><div class="vital-lbl">Cân nặng (kg)</div><input class="fi" id="vWeight" type="number" placeholder="65" style="text-align:center"></div>
+        <div class="vital-item"><div class="vital-lbl">Huyết áp</div><input class="fi" id="vBP" placeholder="120/80" style="text-align:center"></div>
+        <div class="vital-item"><div class="vital-lbl">Nhiệt độ (°C)</div><input class="fi" id="vTemp" type="number" step="0.1" placeholder="37.0" style="text-align:center"></div>
+        <div class="vital-item"><div class="vital-lbl">Nhịp tim (bpm)</div><input class="fi" id="vHR" type="number" placeholder="72" style="text-align:center"></div>
+        <div class="vital-item"><div class="vital-lbl">Dị ứng</div><input class="fi" id="vAllergies" placeholder="Ví dụ: penicillin" style="text-align:center"></div>
+      </div>
+      <div class="fg">
+        <div class="fl">📎 Upload ảnh xét nghiệm (nếu có)</div>
+        <input type="file" id="labFile" accept="image/*" onchange="previewLabImage()" style="font-family:var(--font);font-size:13px">
+        <div id="labPreview" style="margin-top:8px"></div>
+      </div>
+      <div id="confirmSummary" style="background:var(--n50);padding:16px;border-radius:var(--r-sm);margin:16px 0;font-size:13px"></div>
+      <div style="display:flex;gap:8px;justify-content:space-between">
+        <button class="btn btn-outline" onclick="goStep(3)">← Quay lại</button>
+        <button class="btn btn-primary" onclick="openPaymentGateway()">💳 Xác nhận & Thanh toán</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-appointments">
+  <h1 class="page-title">📋 Quản lý lịch hẹn</h1>
+  <p class="page-sub">Tra cứu, tìm kiếm và quản lý tất cả lịch hẹn</p>
+
+  <div class="card">
+    <div class="search-bar">
+      <input type="text" id="searchAppt" placeholder="🔍 Tìm theo mã lịch, CCCD, SĐT, tên bác sĩ..." oninput="renderAppointments()" style="flex:1;min-width:200px">
+      <select id="filterStatus" onchange="renderAppointments()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="confirmed">✅ Đã xác nhận</option>
+        <option value="pending">⏳ Chờ xác nhận</option>
+        <option value="cancelled">❌ Đã hủy</option>
+      </select>
+      <select id="filterDoctor" onchange="renderAppointments()">
+        <option value="">Tất cả bác sĩ</option>
+      </select>
+      <input type="date" id="filterDate" onchange="renderAppointments()">
+      <button class="btn btn-teal btn-sm" onclick="exportExcel()">📥 Xuất Excel</button>
+      <button class="btn btn-accent btn-sm" onclick="printAppointments()">🖨️ In</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="apptCount">Tổng: 0 lịch hẹn</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Mã LH</th><th>Bệnh nhân</th><th>CCCD</th><th>SĐT</th><th>Bác sĩ</th><th>Ngày</th><th>Giờ</th><th>Trạng thái</th><th>Hành động</th></tr>
+        </thead>
+        <tbody id="apptTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-health-record">
+  <h1 class="page-title">🩺 Sổ sức khỏe điện tử cá nhân</h1>
+  <p class="page-sub">Xem lịch sử bệnh án và các đơn thuốc cũ của bạn trên hệ thống</p>
+  <div id="patientHealthRecordContainer"></div>
+</div>
+
+<div class="page" id="page-admin">
+  <h1 class="page-title">⚙️ Quản trị hệ thống</h1>
+  <p class="page-sub">Quản lý bác sĩ, phòng khám, tài khoản, nhật ký hoạt động</p>
+
+  <div class="grid-4" id="adminStats" style="margin-bottom:24px">
+    <div class="stat-card"><div class="s-val" id="statTotalAppts">0</div><div class="s-lbl">Tổng lịch hẹn</div></div>
+    <div class="stat-card"><div class="s-val" id="statTotalDoctors">0</div><div class="s-lbl">Tổng bác sĩ</div></div>
+    <div class="stat-card"><div class="s-val" id="statTotalPatients">0</div><div class="s-lbl">Tổng bệnh nhân</div></div>
+    <div class="stat-card"><div class="s-val" id="statTotalRevenue">0đ</div><div class="s-lbl">Tổng doanh thu</div></div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom: 24px;">
+     <div class="card" style="padding: 16px;">
+        <div class="card-title" style="font-size:14px;">📈 Lịch hẹn & Doanh thu tháng</div>
+        <div style="display:flex; gap:10px; height:180px; align-items:flex-end;" id="chartMonthlyAppts"></div>
+     </div>
+     <div class="card" style="padding: 16px;">
+        <div class="card-title" style="font-size:14px;">🩺 Phân bố theo Chuyên khoa</div>
+        <div id="chartSpecialty" style="padding-top:10px;"></div>
+     </div>
+     <div class="card" style="padding: 16px;">
+        <div class="card-title" style="font-size:14px;">🏆 Top 5 Bác sĩ đặt nhiều nhất</div>
+        <div id="chartTopDoctors" style="padding-top:10px;"></div>
+     </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-title" style="font-size:14px;">📊 Tỷ lệ trạng thái lịch hẹn</div>
+    <div style="height:24px; display:flex; border-radius:12px; overflow:hidden; background:var(--n200); margin-top:10px;">
+       <div id="barConfirmed" style="background:#22c55e; transition:width .5s;" title="Đã xác nhận"></div>
+       <div id="barPending" style="background:#eab308; transition:width .5s;" title="Chờ xác nhận"></div>
+       <div id="barCancelled" style="background:#ef4444; transition:width .5s;" title="Đã hủy"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px; display:none;">
+    <canvas id="adminChart" height="80"></canvas>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+    <button class="btn btn-sm" style="background:var(--n100)" onclick="switchAdminTab('doctors',this)">🩺 Quản lý bác sĩ</button>
+    <button class="btn btn-sm" style="background:var(--n100)" onclick="switchAdminTab('clinics',this)">🏥 Quản lý phòng khám</button>
+    <button class="btn btn-sm" style="background:var(--n100)" onclick="switchAdminTab('users',this)">👥 Quản lý tài khoản</button>
+    <button class="btn btn-sm" style="background:var(--n100)" onclick="switchAdminTab('audit',this)">📜 Nhật ký hoạt động</button>
+  </div>
+
+  <div class="card admin-tab active" id="adminTab-doctors">
+    <div class="card-title">🩺 Danh sách bác sĩ</div>
+    <button class="btn btn-primary btn-sm" onclick="openDoctorForm()" style="margin-bottom:16px">+ Thêm bác sĩ</button>
+    <table>
+      <thead><tr><th>Mã</th><th>Họ tên</th><th>Chuyên khoa</th><th>Email</th><th>Kinh nghiệm</th><th>Phí khám</th><th>Hành động</th></tr></thead>
+      <tbody id="adminDoctorsTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card admin-tab" id="adminTab-clinics" style="display:none">
+    <div class="card-title">🏥 Danh sách phòng khám</div>
+    <button class="btn btn-primary btn-sm" onclick="openClinicForm()" style="margin-bottom:16px">+ Thêm phòng khám</button>
+    <table>
+      <thead><tr><th>Mã</th><th>Tên</th><th>Địa chỉ</th><th>Quận</th><th>Giờ mở/đóng</th><th>Đánh giá</th><th>Hành động</th></tr></thead>
+      <tbody id="adminClinicsTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card admin-tab" id="adminTab-users" style="display:none">
+    <div class="card-title">👥 Danh sách tài khoản</div>
+    <button class="btn btn-primary btn-sm" onclick="openUserForm()" style="margin-bottom:16px">+ Thêm tài khoản</button>
+    <table>
+      <thead><tr><th>Username</th><th>Vai trò</th><th>Email</th><th>Ngày tạo</th><th>Hành động</th></tr></thead>
+      <tbody id="adminUsersTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card admin-tab" id="adminTab-audit" style="display:none">
+    <div class="card-title">📜 Nhật ký hoạt động</div>
+    <table class="log-table">
+      <thead><tr><th>Thời gian</th><th>Người dùng</th><th>Hành động</th><th>Chi tiết</th></tr></thead>
+      <tbody id="auditTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="overlay" id="authOverlay">
+  <div class="modal" style="max-width:860px;">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="auth-modal">
+      <div class="auth-left">
+        <div class="auth-logo-wrap">
+          <div class="auth-logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div>
+          <div><div class="auth-brand">DoctorConnect</div><div class="auth-tagline">Cổng dành cho bác sĩ</div></div>
+        </div>
+        <div class="auth-art">
+          <div class="doctor-img-placeholder">🩺</div>
+          <h2>Quản lý lịch khám<br>thông minh & hiệu quả</h2>
+          <p>Xem lịch hẹn, cập nhật thông tin cá nhân và theo dõi bệnh nhân ngay trên một nền tảng.</p>
+        </div>
+        <div style="font-size:12px;opacity:.6">© 2026 DoctorConnect · ĐH Đại Nam</div>
+      </div>
+      <div class="auth-right">
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuth('login',this)">Đăng nhập</button>
+          <button class="auth-tab" onclick="switchAuth('register',this)">Đăng ký</button>
+        </div>
+        <div id="authLogin">
+          <div class="auth-title">Chào mừng trở lại 👋</div>
+          <div class="auth-sub">Đăng nhập để quản lý lịch khám của bạn</div>
+          <div class="fg"><div class="fl">Tên đăng nhập / Email</div><input class="fi" id="loginUsername" placeholder="Nhập username hoặc email" value="admin"></div>
+          <div class="fg"><div class="fl">Mật khẩu</div><input type="password" class="fi" id="loginPass" placeholder="••••••••" value="123456"></div>
+          <div class="auth-forgot"><a onclick="showForgotPassword()">Quên mật khẩu?</a></div>
+          <button class="btn btn-primary" style="width:100%;padding:14px" onclick="doLogin()">Đăng nhập</button>
+        </div>
+        <div id="authRegister" style="display:none">
+          <div class="auth-title">Tạo tài khoản mới 🎉</div>
+          <div class="auth-sub">Đăng ký để bắt đầu sử dụng DoctorConnect</div>
+          <div class="fg"><div class="fl">Họ và tên</div><input class="fi" id="regName" placeholder="BS. Nguyễn Văn A"></div>
+          <div class="fg"><div class="fl">Email</div><input type="email" class="fi" id="regEmail" placeholder="email@hospital.vn"></div>
+          <div class="fg"><div class="fl">Chuyên khoa</div><input class="fi" id="regSpec" placeholder="Nội tổng quát"></div>
+          <div class="fg"><div class="fl">Số CCHN</div><input class="fi" id="regLicense" placeholder="CCHN-20XX-XXXXXX"></div>
+          <div class="fg"><div class="fl">Số điện thoại</div><input class="fi" id="regPhone" placeholder="09xxxxxxxx"></div>
+          <div class="fg"><div class="fl">Năm kinh nghiệm</div><input type="number" class="fi" id="regExp" placeholder="5"></div>
+          <div class="fg"><div class="fl">Mật khẩu</div><input type="password" class="fi" id="regPass" placeholder="Ít nhất 6 ký tự"></div>
+          <button class="btn btn-primary" style="width:100%;padding:14px" onclick="doRegister()">Đăng ký</button>
+        </div>
+        <div id="authForgot" style="display:none">
+          <div class="auth-title">Quên mật khẩu 🔑</div>
+          <div class="auth-sub">Nhập email để nhận liên kết đặt lại mật khẩu</div>
+          <div class="fg"><div class="fl">Email</div><input type="email" class="fi" id="forgotEmail" placeholder="email@hospital.vn"></div>
+          <button class="btn btn-primary" style="width:100%;padding:14px" onclick="doForgotPassword()">Gửi yêu cầu</button>
+          <div class="auth-switch"><a onclick="switchAuth('login',document.querySelector('.auth-tab'))">← Quay lại đăng nhập</a></div>
+        </div>
+        <div class="auth-switch" id="authSwitchText">Chưa có tài khoản? <a onclick="switchAuth('register',document.querySelector('.auth-tab'))">Đăng ký ngay</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="docOverlay">
+  <div class="modal doc-modal" style="max-width:900px;">
+    <button class="modal-close" onclick="closeDocDash()">✕</button>
+    <div class="doc-header">
+      <div class="doc-avatar-lg" id="docAvatarLg">BK</div>
+      <div class="doc-hinfo">
+        <h2 id="docDashName">BS. Bùi Quốc Khánh</h2>
+        <p id="docDashSpec">Thần kinh học • Bệnh Viện Bạch Mai</p>
+        <div id="docDashBadge" class="doc-badge">⭐ 4.9 · 22 năm kinh nghiệm</div>
+      </div>
+      <div style="margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <span style="background:rgba(255,255,255,.2);color:white;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:700">● Đang hoạt động</span>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.3);color:white" onclick="changePasswordModal()">🔑 Đổi mật khẩu</button>
+      </div>
+    </div>
+    <div class="doc-tabs">
+      <button class="doc-tab active" onclick="switchDocTab('schedule',this)">📅 Lịch hẹn</button>
+      <button class="doc-tab" onclick="switchDocTab('profile',this)">👤 Hồ sơ cá nhân</button>
+      <button class="doc-tab" onclick="switchDocTab('records',this)">📋 Hồ sơ bệnh án</button>
+      <button class="doc-tab" onclick="switchDocTab('stats',this)">📊 Thống kê</button>
+    </div>
+    <div class="doc-tab-content active" id="docTab-schedule">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+        <input type="date" class="fi" id="scheduleDate" onchange="renderSchedule()" style="max-width:200px">
+        <span style="font-weight:700" id="scheduleCount"></span>
+      </div>
+      <table><thead><tr><th>Giờ</th><th>Bệnh nhân</th><th>Triệu chứng</th><th>SĐT</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+        <tbody id="scheduleTbody"></tbody></table>
+    </div>
+    <div class="doc-tab-content" id="docTab-profile">
+      <div id="profileForm"></div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="btn btn-outline btn-sm" id="btnEditToggle" onclick="toggleEdit()">✏️ Chỉnh sửa</button>
+        <button class="btn btn-primary btn-sm" id="btnSaveProfile" style="display:none" onclick="saveProfile()">💾 Lưu thay đổi</button>
+      </div>
+    </div>
+    <div class="doc-tab-content" id="docTab-records">
+      <div class="card-title">📋 Hồ sơ bệnh án bệnh nhân</div>
+      <div style="margin-bottom:12px">
+        <select class="fi" id="recordPatientSelect" onchange="renderPatientRecord()" style="max-width:300px">
+          <option value="">-- Chọn bệnh nhân --</option>
+        </select>
+      </div>
+      <div id="patientRecordDetail"></div>
+    </div>
+    <div class="doc-tab-content" id="docTab-stats">
+      <div class="grid-3" id="docStatsGrid"></div>
+      <div class="card" style="margin-top:16px" id="docStatsBar"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="doctorFormOverlay">
+  <div class="modal" style="max-width:500px;">
+    <button class="modal-close" onclick="closeDoctorForm()">✕</button>
+    <div class="card" style="margin:0">
+      <div class="card-title" id="doctorFormTitle">Thêm bác sĩ mới</div>
+      <input type="hidden" id="doctorFormId">
+      <div class="fg"><div class="fl">Họ và tên</div><input class="fi" id="dfName"></div>
+      <div class="fg"><div class="fl">Chuyên khoa</div><input class="fi" id="dfSpec"></div>
+      <div class="fg"><div class="fl">Email</div><input type="email" class="fi" id="dfEmail"></div>
+      <div class="fg"><div class="fl">SĐT</div><input class="fi" id="dfPhone"></div>
+      <div class="fg"><div class="fl">Số CCHN</div><input class="fi" id="dfLicense"></div>
+      <div class="fg"><div class="fl">Kinh nghiệm (năm)</div><input type="number" class="fi" id="dfExp"></div>
+      <div class="fg"><div class="fl">Phí khám (VNĐ)</div><input type="number" class="fi" id="dfFee"></div>
+      <div class="fg"><div class="fl">Phòng khám</div><select class="fi" id="dfClinic"></select></div>
+      <button class="btn btn-primary" onclick="saveDoctor()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="clinicFormOverlay">
+  <div class="modal" style="max-width:500px;">
+    <button class="modal-close" onclick="closeClinicForm()">✕</button>
+    <div class="card" style="margin:0">
+      <div class="card-title" id="clinicFormTitle">Thêm phòng khám mới</div>
+      <input type="hidden" id="clinicFormId">
+      <div class="fg"><div class="fl">Tên phòng khám</div><input class="fi" id="cfName"></div>
+      <div class="fg"><div class="fl">Địa chỉ</div><input class="fi" id="cfAddress"></div>
+      <div class="fg"><div class="fl">Quận</div><input class="fi" id="cfDistrict"></div>
+      <div class="fg"><div class="fl">SĐT</div><input class="fi" id="cfPhone"></div>
+      <div class="fg"><div class="fl">Giờ mở cửa</div><input class="fi" id="cfOpen" placeholder="07:00"></div>
+      <div class="fg"><div class="fl">Giờ đóng cửa</div><input class="fi" id="cfClose" placeholder="20:00"></div>
+      <div class="fg"><div class="fl">Lat</div><input type="number" step="0.0001" class="fi" id="cfLat"></div>
+      <div class="fg"><div class="fl">Lng</div><input type="number" step="0.0001" class="fi" id="cfLng"></div>
+      <button class="btn btn-primary" onclick="saveClinic()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="userFormOverlay">
+  <div class="modal" style="max-width:500px;">
+    <button class="modal-close" onclick="closeUserForm()">✕</button>
+    <div class="card" style="margin:0">
+      <div class="card-title" id="userFormTitle">Thêm tài khoản mới</div>
+      <input type="hidden" id="userFormId">
+      <div class="fg"><div class="fl">Username</div><input class="fi" id="ufUsername"></div>
+      <div class="fg"><div class="fl">Mật khẩu</div><input type="password" class="fi" id="ufPassword"></div>
+      <div class="fg"><div class="fl">Vai trò</div><select class="fi" id="ufRole">
+        <option value="Patient">Patient</option>
+        <option value="Doctor">Doctor</option>
+        <option value="Admin">Admin</option>
+        <option value="Receptionist">Receptionist</option>
+      </select></div>
+      <div class="fg"><div class="fl">Email</div><input type="email" class="fi" id="ufEmail"></div>
+      <div class="fg"><div class="fl">Liên kết Doctor ID (nếu là Doctor)</div><input class="fi" id="ufDoctorId" placeholder="D001"></div>
+      <button class="btn btn-primary" onclick="saveUser()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="changePassOverlay">
+  <div class="modal" style="max-width:400px;">
+    <button class="modal-close" onclick="closeChangePass()">✕</button>
+    <div class="card" style="margin:0">
+      <div class="card-title">🔑 Đổi mật khẩu</div>
+      <div class="fg"><div class="fl">Mật khẩu hiện tại</div><input type="password" class="fi" id="cpOld"></div>
+      <div class="fg"><div class="fl">Mật khẩu mới</div><input type="password" class="fi" id="cpNew"></div>
+      <div class="fg"><div class="fl">Xác nhận mật khẩu mới</div><input type="password" class="fi" id="cpConfirm"></div>
+      <button class="btn btn-primary" onclick="doChangePassword()">💾 Đổi mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="paymentOverlay">
+  <div class="modal" style="max-width:500px;padding:0">
+    <button class="modal-close" onclick="closePayment()">✕</button>
+    <div style="padding:32px 32px 0">
+      <div style="text-align:center;font-size:20px;font-weight:800;margin-bottom:4px">💳 Thanh toán phí khám</div>
+      <div style="text-align:center;font-size:13px;color:var(--n500);margin-bottom:20px">Chọn phương thức thanh toán</div>
+      <div style="text-align:center;font-size:28px;font-weight:800;color:var(--pr);margin-bottom:20px" id="paymentAmount">0đ</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="payment-method selected" onclick="selectPayment('qr',this)" id="pm-qr">
+          <span style="font-size:24px">📱</span>
+          <div><strong>QR Banking</strong><br><small>Quét mã qua app ngân hàng</small></div>
+        </div>
+        <div class="payment-method" onclick="selectPayment('momo',this)" id="pm-momo">
+          <span style="font-size:24px">💜</span>
+          <div><strong>Ví MoMo</strong><br><small>Thanh toán qua ví điện tử</small></div>
+        </div>
+        <div class="payment-method" onclick="selectPayment('vnpay',this)" id="pm-vnpay">
+          <span style="font-size:24px">🔵</span>
+          <div><strong>VNPay</strong><br><small>Cổng thanh toán VNPay</small></div>
+        </div>
+        <div class="payment-method" onclick="selectPayment('later',this)" id="pm-later">
+          <span style="font-size:24px">🏥</span>
+          <div><strong>Thanh toán tại quầy</strong><br><small>Tiền mặt khi đến khám</small></div>
+        </div>
+      </div>
+    </div>
+    <div id="qrCodeSection" style="text-align:center;padding:20px;background:var(--n50);margin:20px 32px;border-radius:var(--r-md)">
+      <div style="width:160px;height:160px;margin:0 auto;background:white;border:2px dashed var(--n300);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px">
+        <svg viewBox="0 0 24 24" style="width:60px;height:60px;fill:none;stroke:var(--pr);stroke-width:2">
+          <rect x="3" y="3" width="6" height="6" rx="1"/>
+          <rect x="15" y="3" width="6" height="6" rx="1"/>
+          <rect x="3" y="15" width="6" height="6" rx="1"/>
+          <rect x="15" y="15" width="3" height="3" rx="0.5"/>
+          <rect x="19" y="15" width="3" height="3" rx="0.5"/>
+          <rect x="15" y="19" width="3" height="3" rx="0.5"/>
+          <rect x="19" y="19" width="3" height="3" rx="0.5"/>
+        </svg>
+        <span style="font-size:11px;font-weight:700" id="qrLabel">Vietcombank</span>
+        <span style="font-size:10px;color:var(--n500)">Quét mã để thanh toán</span>
+      </div>
+    </div>
+    <div style="padding:0 32px 32px">
+      <button class="btn-primary btn" style="width:100%; padding:12px;" onclick="confirmPayment()">Xác nhận thanh toán</button>
+      <p style="text-align:center;font-size:11px;color:var(--n500);margin-top:8px">🔒 Giao dịch bảo mật · Mã hóa SSL</p>
+    </div>
+  </div>
+</div>
+
+<div style="position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;align-items:flex-end">
+  <div id="chatbotBox" style="width:360px;max-height:460px;background:white;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.15);overflow:hidden;display:none;flex-direction:column;margin-bottom:12px">
+    <div style="background:linear-gradient(135deg,var(--pr-dark),var(--pr));color:white;padding:14px 18px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:28px">🤖</span>
+      <div>
+        <div style="font-size:15px;font-weight:800">Trợ lý AI DoctorConnect</div>
+        <div style="font-size:11px;opacity:.8">Gợi ý chuyên khoa & bác sĩ</div>
+      </div>
+      <button onclick="toggleChatbot()" style="margin-left:auto;background:none;border:none;color:white;font-size:18px;cursor:pointer">✕</button>
+    </div>
+    <div id="chatMessages" style="flex:1;padding:14px;overflow-y:auto;max-height:280px;display:flex;flex-direction:column;gap:10px;background:var(--n50)">
+      <div style="max-width:85%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.6;background:white;border:1px solid var(--n200);align-self:flex-start">
+        <span style="font-size:10px;background:var(--ac);color:white;padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:4px">🤖 AI</span><br>
+        👋 Chào bạn! Tôi có thể:<br>
+        • 🔍 Gợi ý chuyên khoa theo triệu chứng<br>
+        • 👨‍⚕️ Tìm bác sĩ phù hợp nhất<br>
+        Hãy mô tả triệu chứng bạn gặp nhé!
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--n200);background:white">
+      <input type="text" id="chatInput" placeholder="VD: Tôi bị đau đầu, mất ngủ..." 
+             style="flex:1;padding:10px 14px;border:1.5px solid var(--n200);border-radius:20px;font-family:var(--font);font-size:13px;outline:none"
+             onkeypress="if(event.key==='Enter')sendChatMessage()">
+      <button onclick="sendChatMessage()" style="width:38px;height:38px;border-radius:50%;background:var(--pr);color:white;border:none;cursor:pointer;font-size:16px;flex-shrink:0">➤</button>
+    </div>
+  </div>
+  <button id="chatbotToggle" onclick="toggleChatbot()" 
+          style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--pr-light));color:white;border:none;cursor:pointer;font-size:26px;box-shadow:0 4px 20px rgba(26,86,160,.4)">
+    💬
+  </button>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── DATA ───
+const DATA = {
+  clinics: [
+    {id:'C001',name:'Phòng Khám Đa Khoa Hà Nội',address:'123 Phố Huế',district:'Hai Bà Trưng',lat:21.0085,lng:105.8542,phone:'024-3821-1234',open:'07:00',close:'20:00',rating:4.5,emoji:'🏥'},
+    {id:'C002',name:'Phòng Khám Quốc Tế Vinmec',address:'458 Minh Khai',district:'Hai Bà Trưng',lat:21.0012,lng:105.8678,phone:'024-3974-3556',open:'06:30',close:'21:00',rating:4.8,emoji:'🏨'},
+    {id:'C003',name:'Phòng Khám Medlatec',address:'42 Nghĩa Dũng',district:'Ba Đình',lat:21.0421,lng:105.8321,phone:'024-3732-4556',open:'07:00',close:'19:30',rating:4.6,emoji:'🩺'},
+    {id:'C004',name:'Phòng Khám Xanh Pôn',address:'12 Chu Văn An',district:'Ba Đình',lat:21.0356,lng:105.8198,phone:'024-3845-6789',open:'07:30',close:'17:30',rating:4.3,emoji:'💊'},
+    {id:'C005',name:'Bệnh Viện Bạch Mai',address:'78 Giải Phóng',district:'Đống Đa',lat:21.0002,lng:105.8441,phone:'024-3869-3731',open:'06:00',close:'20:00',rating:4.7,emoji:'⚕️'},
+    {id:'C006',name:'Phòng Khám Thu Cúc',address:'286 Thụy Khuê',district:'Tây Hồ',lat:21.0534,lng:105.8267,phone:'024-3588-9999',open:'07:00',close:'20:30',rating:4.4,emoji:'🏥'},
+    {id:'C007',name:'Bệnh Viện Đức Giang',address:'72 Đức Giang',district:'Long Biên',lat:21.0421,lng:105.8876,phone:'024-3827-1234',open:'07:00',close:'19:00',rating:4.2,emoji:'🏨'},
+    {id:'C008',name:'Phòng Khám Hồng Ngọc',address:'55 Yên Ninh',district:'Ba Đình',lat:21.0398,lng:105.8312,phone:'024-3927-5568',open:'06:30',close:'21:30',rating:4.6,emoji:'💉'}
+  ],
+  doctors: [
+    {id:'D001',name:'BS. Nguyễn Văn An',clinicId:'C001',specialty:'Nội tổng quát',keywords:['sốt','ho','đau đầu','mệt mỏi','cảm cúm','viêm họng'],exp:15,rating:4.7,fee:200000,email:'dr.an@hanoiclinic.vn',phone:'0901111111',license:'CCHN-2009-001234'},
+    {id:'D002',name:'BS. Trần Thị Bình',clinicId:'C001',specialty:'Tim mạch',keywords:['đau ngực','khó thở','hồi hộp','tăng huyết áp','tim đập nhanh'],exp:20,rating:4.9,fee:350000,email:'dr.binh@hanoiclinic.vn',phone:'0902222222',license:'CCHN-2004-002345'},
+    {id:'D003',name:'BS. Lê Hoàng Cường',clinicId:'C002',specialty:'Nhi khoa',keywords:['trẻ em','sốt cao','tiêu chảy','ho gà','tay chân miệng'],exp:12,rating:4.8,fee:300000,email:'dr.cuong@vinmec.vn',phone:'0903333333',license:'CCHN-2012-003456'},
+    {id:'D004',name:'BS. Phạm Thị Dung',clinicId:'C002',specialty:'Da liễu',keywords:['mụn','nổi mẩn','dị ứng da','ngứa','chàm','vảy nến','rụng tóc'],exp:10,rating:4.6,fee:280000,email:'dr.dung@vinmec.vn',phone:'0904444444',license:'CCHN-2014-004567'},
+    {id:'D005',name:'BS. Hoàng Văn Em',clinicId:'C003',specialty:'Cơ xương khớp',keywords:['đau lưng','đau khớp','tê tay','tê chân','thoái hóa khớp','viêm khớp'],exp:18,rating:4.7,fee:320000,email:'dr.em@medlatec.vn',phone:'0905555555',license:'CCHN-2006-005678'},
+    {id:'D006',name:'BS. Ngô Thị Phương',clinicId:'C003',specialty:'Phụ khoa',keywords:['kinh nguyệt','khí hư','đau bụng kinh','u xơ','viêm phụ khoa'],exp:14,rating:4.8,fee:350000,email:'dr.phuong@medlatec.vn',phone:'0906666666',license:'CCHN-2010-006789'},
+    {id:'D007',name:'BS. Vũ Minh Giang',clinicId:'C004',specialty:'Mắt',keywords:['mờ mắt','đau mắt','đỏ mắt','khô mắt','cận thị','loạn thị'],exp:16,rating:4.5,fee:250000,email:'dr.giang@xanhpon.vn',phone:'0907777777',license:'CCHN-2008-007890'},
+    {id:'D008',name:'BS. Đặng Thị Hoa',clinicId:'C005',specialty:'Tai mũi họng',keywords:['ù tai','đau tai','chảy mũi','nghẹt mũi','viêm xoang','viêm amidan'],exp:13,rating:4.7,fee:280000,email:'dr.hoa@bachmai.vn',phone:'0908888888',license:'CCHN-2011-008901'},
+    {id:'D009',name:'BS. Bùi Quốc Khánh',clinicId:'C005',specialty:'Thần kinh',keywords:['đau đầu','chóng mặt','mất ngủ','tê liệt','động kinh','đột quỵ'],exp:22,rating:4.9,fee:400000,email:'dr.khanh@bachmai.vn',phone:'0909999999',license:'CCHN-2002-009012'},
+    {id:'D010',name:'BS. Trịnh Thị Lan',clinicId:'C006',specialty:'Nội tiết',keywords:['tiểu diabetes','tiểu đường','béo phì','tuyến giáp','rối loạn nội tiết','cholesterol cao'],exp:17,rating:4.8,fee:330000,email:'dr.lan@thucuc.vn',phone:'0910000000',license:'CCHN-2007-010123'},
+    {id:'D011',name:'BS. Lý Văn Mạnh',clinicId:'C007',specialty:'Tiêu hóa',keywords:['đau dạ dày','buồn nôn','tiêu chảy','táo bón','viêm đại tràng','gan'],exp:14,rating:4.6,fee:290000,email:'dr.manh@ducgiang.vn',phone:'0911111111',license:'CCHN-2010-011234'},
+    {id:'D012',name:'BS. Hà Thị Ngọc',clinicId:'C008',specialty:'Ung bướu',keywords:['u','bướu','ung thư','khối u','sinh thiết'],exp:25,rating:4.9,fee:500000,email:'dr.ngoc@hongngoc.vn',phone:'0912222222',license:'CCHN-1999-012345'}
+  ],
+  appointments: [
+    {id:'A001',patient:'Nguyễn Thị Mai',cccd:'001234567890',email:'mai.nguyen@gmail.com',phone:'0912345678',doctorId:'D001',clinicId:'C001',date:'2026-06-07',time:'09:00',status:'confirmed',symptoms:'sốt và ho', vitals:{height:160,weight:55,bloodPressure:'120/80',temperature:37.5,heartRate:80,allergies:'Không'}, diagnosis:'Viêm họng cấp', prescription:'Amoxicillin 500mg\nParacetamol 500mg', labImage:null },
+    {id:'A002',patient:'Trần Văn Nam',cccd:'001234567891',email:'nam.tran@gmail.com',phone:'0987654321',doctorId:'D002',clinicId:'C001',date:'2026-06-07',time:'10:30',status:'confirmed',symptoms:'đau ngực', vitals:{}, diagnosis:'', prescription:'', labImage:null },
+    {id:'A003',patient:'Lê Thị Hoa',cccd:'001234567892',email:'hoa.le@gmail.com',phone:'0934567890',doctorId:'D003',clinicId:'C002',date:'2026-06-08',time:'08:00',status:'confirmed',symptoms:'trẻ sốt cao', vitals:{}, diagnosis:'', prescription:'', labImage:null },
+    {id:'A004',patient:'Phạm Văn Đức',cccd:'001234567893',email:'duc.pham@gmail.com',phone:'0945678901',doctorId:'D005',clinicId:'C003',date:'2026-06-09',time:'14:00',status:'pending',symptoms:'đau lưng', vitals:{}, diagnosis:'', prescription:'', labImage:null },
+    {id:'A005',patient:'Hoàng Thị Yến',cccd:'001234567894',email:'yen.hoang@gmail.com',phone:'0956789012',doctorId:'D008',clinicId:'C005',date:'2026-06-07',time:'11:00',status:'confirmed',symptoms:'viêm xoang', vitals:{}, diagnosis:'', prescription:'', labImage:null },
+    {id:'A006',patient:'Vũ Minh Tuấn',cccd:'001234567895',email:'tuan.vu@gmail.com',phone:'0967890123',doctorId:'D009',clinicId:'C005',date:'2026-06-10',time:'09:00',status:'confirmed',symptoms:'đau đầu chóng mặt mất ngủ', vitals:{}, diagnosis:'', prescription:'', labImage:null }
+  ],
+  medicalHistory: [
+    {
+      id: 'H001',
+      patientEmail: 'mai.nguyen@gmail.com',
+      appointmentId: 'A001',
+      diagnosis: 'Viêm họng cấp',
+      medications: ['Amoxicillin 500mg', 'Paracetamol 500mg'],
+      notes: 'Uống sau ăn. Tái khám nếu sốt lại.',
+      createdAt: '2026-06-07T09:30:00'
+    }
+  ]
+};
+
+// ─── USERS WITH SHA-256 HASHED PASSWORDS ───
+const USERS = [
+  { username:'admin', passwordHash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role:'Admin', email:'admin@doctorconnect.vn', doctorId:null, createdAt:'2026-01-01', patientName: 'Quản Trị Viên', patientPhone: '0900000000', patientCccd: '000000000000' },
+  { username:'reception', passwordHash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role:'Receptionist', email:'reception@doctorconnect.vn', doctorId:null, createdAt:'2026-01-01', patientName: 'Lễ Tân Hệ Thống', patientPhone: '0900000001', patientCccd: '000000000001' },
+  { username:'drkhanh', passwordHash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role:'Doctor', email:'dr.khanh@bachmai.vn', doctorId:'D009', createdAt:'2026-01-01', patientName: 'BS. Bùi Quốc Khánh', patientPhone: '0909999999', patientCccd: '000000000009' },
+  { username:'dran', passwordHash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role:'Doctor', email:'dr.an@hanoiclinic.vn', doctorId:'D001', createdAt:'2026-01-01', patientName: 'BS. Nguyễn Văn An', patientPhone: '0901111111', patientCccd: '000000000002' },
+  { username:'patient1', passwordHash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role:'Patient', email:'mai.nguyen@gmail.com', doctorId:null, createdAt:'2026-01-01', patientName: 'Nguyễn Thị Mai', patientPhone: '0912345678', patientCccd: '001234567890' }
+];
+
+// ─── AUDIT LOG ───
+let auditLogs = [
+  { time: new Date('2026-06-07T08:00:00'), user:'admin', action:'LOGIN', detail:'Admin đăng nhập hệ thống' },
+  { time: new Date('2026-06-07T09:00:00'), user:'admin', action:'APPROVE', detail:'Xác nhận lịch hẹn A001' }
+];
+
+const TIME_SLOTS = ['07:00','07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30'];
+const USER_LAT = 21.0015, USER_LNG = 105.8506;
+const DA_CLASSES = ['da-blue','da-pink','da-teal','da-orange'];
+let curStep = 1, selClinicId = null, selDoctorId = null, selTime = null;
+let currentUser = null; 
+let editMode = false;
+let adminChartInstance = null;
+
+let selectedPaymentMethod = 'qr';
+let paymentDoctorFee = 0;
+
+// Crypto SHA-256 Engine
+async function hashPassword(password) {
+  const msgBuffer = new TextEncoder().encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ─── LOAD & SAVE WITH LOCALSTORAGE PERSISTENCE ───
+function loadData() {
+  const saved = localStorage.getItem('doctorconnect_data');
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      if (d.clinics) DATA.clinics = d.clinics;
+      if (d.doctors) DATA.doctors = d.doctors;
+      if (d.appointments) DATA.appointments = d.appointments;
+      if (d.medicalHistory) DATA.medicalHistory = d.medicalHistory;
+      
+      // FIX LỖI CACHE: Đảm bảo đồng bộ mảng tài khoản mới lưu đúng cấu trúc hash
+      if (d.users && d.users.length > 0 && d.users[0].passwordHash) { 
+        USERS.length = 0; 
+        d.users.forEach(u => USERS.push(u)); 
+      }
+      
+      if (d.auditLogs) { auditLogs.length = 0; d.auditLogs.forEach(l => auditLogs.push({...l, time: new Date(l.time)})); }
+    } catch(e) { console.warn('Không thể load dữ liệu từ localStorage'); }
+  }
+  const savedUser = localStorage.getItem('doctorconnect_currentuser');
+  if (savedUser) {
+    try { currentUser = JSON.parse(savedUser); } catch(e) {}
+  }
+}
+
+function saveData() {
+  localStorage.setItem('doctorconnect_data', JSON.stringify({
+    clinics: DATA.clinics,
+    doctors: DATA.doctors,
+    appointments: DATA.appointments,
+    medicalHistory: DATA.medicalHistory,
+    users: USERS,
+    auditLogs: auditLogs
+  }));
+  if (currentUser) localStorage.setItem('doctorconnect_currentuser', JSON.stringify(currentUser));
+  else localStorage.removeItem('doctorconnect_currentuser');
+}
+
+function addAuditLog(action, detail) {
+  auditLogs.unshift({
+    time: new Date(),
+    user: currentUser ? currentUser.username : 'anonymous',
+    action: action,
+    detail: detail
+  });
+  if (auditLogs.length > 500) auditLogs.length = 500; 
+  saveData();
+}
+
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  if(!container) return;
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 3000);
+}
+
+function showPage(pageName) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageName).classList.add('active');
+  document.querySelectorAll('.header-nav button').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-page="${pageName}"]`);
+  if (btn) btn.classList.add('active');
+  if (pageName === 'appointments') renderAppointments();
+  if (pageName === 'admin') renderAdmin();
+  if (pageName === 'health-record') renderPatientHealthPortal();
+}
+
+function openAuth() { document.getElementById('authOverlay').classList.add('open'); }
+function closeAuth() { document.getElementById('authOverlay').classList.remove('open'); }
+function switchAuth(mode, tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('authLogin').style.display = mode === 'login' ? '' : 'none';
+  document.getElementById('authRegister').style.display = mode === 'register' ? '' : 'none';
+  document.getElementById('authForgot').style.display = 'none';
+  document.getElementById('authSwitchText').style.display = mode === 'forgot' ? 'none' : '';
+}
+function showForgotPassword() {
+  document.getElementById('authLogin').style.display = 'none';
+  document.getElementById('authRegister').style.display = 'none';
+  document.getElementById('authForgot').style.display = '';
+  document.getElementById('authSwitchText').style.display = 'none';
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  if (!username || !pass) { showToast('Vui lòng nhập đầy đủ thông tin', 'warn'); return; }
+
+  let user = USERS.find(u => u.username === username || u.email === username);
+  if (!user) { showToast('Tài khoản không tồn tại', 'error'); return; }
+  
+  const hashedInput = await hashPassword(pass);
+  if (user.passwordHash !== hashedInput) { showToast('Mật khẩu không đúng', 'error'); return; }
+
+  loginSuccess(user);
+  addAuditLog('LOGIN', `${user.username} đăng nhập (${user.role})`);
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const spec = document.getElementById('regSpec').value;
+  const pass = document.getElementById('regPass').value.trim();
+  const license = document.getElementById('regLicense').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const exp = parseInt(document.getElementById('regExp').value) || 0;
+  
+  if (!name || !email || !pass || !license || !phone) { showToast('Vui lòng điền đầy đủ thông tin', 'warn'); return; }
+  if (pass.length < 6) { showToast('Mật khẩu cần ít nhất 6 ký tự', 'warn'); return; }
+  if (USERS.find(u => u.email === email)) { showToast('Email đã tồn tại', 'error'); return; }
+
+  const newDocId = 'D' + (DATA.doctors.length + 1).toString().padStart(3, '0');
+  const newDoc = { id: newDocId, name, clinicId: 'C001', specialty: spec, keywords: [], exp, rating: 5.0, fee: 200000, email, phone, license };
+  DATA.doctors.push(newDoc);
+
+  const username = email.split('@')[0];
+  const hashedPass = await hashPassword(pass);
+  const newUser = { username, passwordHash: hashedPass, role: 'Doctor', email, doctorId: newDocId, createdAt: new Date().toISOString().split('T')[0], patientName: name, patientPhone: phone, patientCccd: '' };
+  USERS.push(newUser);
+
+  saveData();
+  loginSuccess(newUser);
+  addAuditLog('REGISTER', `${username} đăng ký tài khoản Doctor`);
+  showToast('Đăng ký thành công! Chào mừng ' + name);
+}
+
+function doForgotPassword() {
+  const email = document.getElementById('forgotEmail').value.trim();
+  if (!email) { showToast('Vui lòng nhập email', 'warn'); return; }
+  const user = USERS.find(u => u.email === email);
+  if (!user) { showToast('Email không tồn tại trong hệ thống', 'warn'); return; }
+  showToast('Đã gửi liên kết đặt lại mật khẩu đến ' + email + ' (giả lập)', 'success');
+  addAuditLog('FORGOT_PASSWORD', `Yêu cầu quên MK cho ${email}`);
+  document.getElementById('authForgot').style.display = 'none';
+  document.getElementById('authLogin').style.display = '';
+  document.getElementById('authSwitchText').style.display = '';
+}
+
+function loginSuccess(user) {
+  currentUser = user;
+  closeAuth();
+  document.getElementById('headerAuth').style.display = 'none';
+  document.getElementById('headerUser').style.display = 'flex';
+  document.getElementById('headerName').textContent = user.username + ' (' + user.role + ')';
+  document.getElementById('headerAvatar').textContent = user.username.slice(0, 2).toUpperCase();
+  document.getElementById('btnDashboard').textContent = user.role === 'Admin' ? '⚙️ Admin Panel' : user.role === 'Doctor' ? '📊 Dashboard' : '📊 Dashboard';
+  document.getElementById('btnDashboard').onclick = user.role === 'Admin' ? () => showPage('admin') : openDashboard;
+
+  document.getElementById('navAdmin').style.display = user.role === 'Admin' ? '' : 'none';
+  document.getElementById('navHealthRecord').style.display = user.role === 'Patient' ? '' : 'none';
+
+  // AUTOFILL PROFILE: Tự động đổ thông tin tài khoản vào Form đặt lịch Bước 4
+  if (user.role === 'Patient' || user.patientName) {
+     document.getElementById('pName').value = user.patientName || '';
+     document.getElementById('pPhone').value = user.patientPhone || '';
+     document.getElementById('pEmail').value = user.email || '';
+     document.getElementById('pCCCD').value = user.patientCccd || '';
+  }
+
+  saveData();
+  showToast('Chào mừng ' + user.username + ' đã đăng nhập!', 'success');
+}
+
+function logout() {
+  if (currentUser) addAuditLog('LOGOUT', `${currentUser.username} đăng xuất`);
+  currentUser = null;
+  document.getElementById('headerAuth').style.display = '';
+  document.getElementById('headerUser').style.display = 'none';
+  document.getElementById('navAdmin').style.display = 'none';
+  document.getElementById('navHealthRecord').style.display = 'none';
+  
+  // Clear Form Autofill
+  document.getElementById('pName').value = ''; document.getElementById('pPhone').value = '';
+  document.getElementById('pEmail').value = ''; document.getElementById('pCCCD').value = '';
+
+  closeDocDash();
+  saveData();
+  showPage('booking');
+  showToast('Đã đăng xuất thành công');
+}
+
+function isAdmin() { return currentUser && currentUser.role === 'Admin'; }
+function isDoctor() { return currentUser && currentUser.role === 'Doctor'; }
+function isReceptionist() { return currentUser && currentUser.role === 'Receptionist'; }
+
+function requireRole(role) {
+  if (!currentUser) {
+    showToast('🔒 Vui lòng đăng nhập để tiếp tục', 'warn');
+    openAuth();
+    return false;
+  }
+  if (role === 'Admin' && currentUser.role !== 'Admin') {
+    showToast('⛔ Bạn không có quyền truy cập khu vực Admin', 'error');
+    return false;
+  }
+  return true;
+}
+
+function openDashboard() {
+  if (!currentUser) { openAuth(); return; }
+  if (isAdmin()) { showPage('admin'); return; }
+  if (isDoctor()) { openDocDash(); return; }
+  showToast('Bạn không có quyền truy cập bảng điều khiển', 'warn');
+}
+
+function openDocDash() {
+  if (!currentUser || !isDoctor()) { showToast('Chỉ bác sĩ mới truy cập được bảng điều khiển này', 'error'); return; }
+  const doc = DATA.doctors.find(d => d.id === currentUser.doctorId);
+  if (!doc) { showToast('Không tìm thấy thông tin bác sĩ', 'error'); return; }
+  const clinic = DATA.clinics.find(c => c.id === doc.clinicId);
+  const initials = doc.name.split(' ').slice(-2).map(w => w[0]).join('');
+  document.getElementById('docAvatarLg').textContent = initials;
+  document.getElementById('docDashName').textContent = doc.name;
+  document.getElementById('docDashSpec').textContent = doc.specialty + ' · ' + (clinic?.name || '');
+  document.getElementById('docDashBadge').textContent = '⭐ ' + doc.rating + ' · ' + doc.exp + ' năm kinh nghiệm';
+  renderSchedule();
+  renderProfileForm();
+  renderDocStats();
+  populateRecordPatientSelect();
+  document.getElementById('docOverlay').classList.add('open');
+}
+function closeDocDash() { document.getElementById('docOverlay').classList.remove('open'); }
+
+function switchDocTab(tab, btn) {
+  document.querySelectorAll('.doc-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.doc-tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('docTab-' + tab).classList.add('active');
+  if (tab === 'records') populateRecordPatientSelect();
+}
+
+// ─── SCHEDULE & ACTIONS FOR DOCTOR ───
+function renderSchedule() {
+  if (!currentUser || !isDoctor()) return;
+  const doc = DATA.doctors.find(d => d.id === currentUser.doctorId);
+  if (!doc) return;
+  const dateEl = document.getElementById('scheduleDate');
+  const today = new Date().toISOString().split('T')[0];
+  if (!dateEl.value) dateEl.value = today;
+  const date = dateEl.value;
+  
+  const appts = DATA.appointments.filter(a => a.doctorId === doc.id && a.date === date);
+  document.getElementById('scheduleCount').textContent = date + ' · ' + appts.length + ' lịch hẹn';
+  const tbody = document.getElementById('scheduleTbody');
+  if (!appts.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--n500)">Không có lịch hẹn trong ngày này</td></tr>'; return; }
+  tbody.innerHTML = appts.map(a => `
+    <tr>
+      <td><strong>${a.time}</strong></td>
+      <td><div style="font-weight:700">${a.patient}</div><div style="font-size:12px;color:var(--n500)">${a.email}</div></td>
+      <td style="max-width:160px;font-size:13px;color:var(--n700)">${a.symptoms}</td>
+      <td style="font-size:13px">${a.phone}</td>
+      <td><span class="status-badge status-${a.status}"><span class="status-dot sd-${a.status}"></span>${a.status==='confirmed'?'Xác nhận':a.status==='pending'?'Chờ':'Hủy'}</span></td>
+      <td>
+         ${a.status === 'pending' ? `<button class="btn btn-sm btn-teal" onclick="changeStatusByDoctor('${a.id}','confirmed')" style="padding:2px 8px; margin-right:4px;">Duyệt</button>` : ''}
+         ${a.status !== 'cancelled' ? `<button class="btn btn-sm btn-danger" onclick="changeStatusByDoctor('${a.id}','cancelled')" style="padding:2px 8px;">Hủy</button>` : '-'}
+      </td>
+    </tr>`).join('');
+}
+
+function changeStatusByDoctor(id, newStatus) {
+  const appt = DATA.appointments.find(a => a.id === id);
+  if(appt) {
+     appt.status = newStatus;
+     showToast(`Đã chuyển lịch hẹn ${id} sang: ${newStatus === 'confirmed' ? 'Xác nhận' : 'Hủy bỏ'}`);
+     saveData();
+     renderSchedule();
+     renderDocStats();
+  }
+}
+
+// ─── PROFILE ───
+function renderProfileForm() {
+  if (!currentUser || !isDoctor()) return;
+  const doc = DATA.doctors.find(d => d.id === currentUser.doctorId);
+  if (!doc) return;
+  const fields = [
+    { key: 'name', label: 'Họ và tên' },
+    { key: 'specialty', label: 'Chuyên khoa' },
+    { key: 'email', label: 'Email', type: 'email' },
+    { key: 'phone', label: 'Số điện thoại', type: 'tel' },
+    { key: 'license', label: 'Số chứng chỉ hành nghề' },
+    { key: 'exp', label: 'Năm kinh nghiệm', type: 'number' },
+    { key: 'rating', label: 'Đánh giá', type: 'number' },
+    { key: 'fee', label: 'Phí khám (VNĐ)', type: 'number' }
+  ];
+  document.getElementById('profileForm').innerHTML = fields.map(f => `
+    <div class="edit-group">
+      <div class="edit-label">${f.label}</div>
+      <input type="${f.type || 'text'}" class="edit-input" id="ef-${f.key}" value="${doc[f.key] || ''}" disabled>
+    </div>`).join('');
+}
+
+function toggleEdit() {
+  editMode = !editMode;
+  document.querySelectorAll('.edit-input').forEach(el => el.disabled = !editMode);
+  document.getElementById('btnEditToggle').textContent = editMode ? '✕ Hủy' : '✏️ Chỉnh sửa';
+  document.getElementById('btnSaveProfile').style.display = editMode ? '' : 'none';
+}
+
+function saveProfile() {
+  if (!currentUser || !isDoctor()) return;
+  const doc = DATA.doctors.find(d => d.id === currentUser.doctorId);
+  if (!doc) return;
+  ['name', 'specialty', 'email', 'phone', 'license', 'exp', 'rating', 'fee'].forEach(k => {
+    const el = document.getElementById('ef-' + k);
+    if (el) doc[k] = isNaN(el.value) ? el.value : +el.value;
+  });
+  const idx = DATA.doctors.findIndex(d => d.id === doc.id);
+  if (idx >= 0) DATA.doctors[idx] = { ...DATA.doctors[idx], ...doc };
+  toggleEdit();
+  document.getElementById('headerName').textContent = currentUser.username + ' (Doctor)';
+  document.getElementById('docDashName').textContent = doc.name;
+  saveData();
+  addAuditLog('UPDATE_PROFILE', `${currentUser.username} cập nhật hồ sơ`);
+  showToast('Đã lưu thông tin thành công', 'success');
+}
+
+// ─── PATIENT MEDICAL HISTORY ENGINE ───
+function populateRecordPatientSelect() {
+  if (!currentUser || !isDoctor()) return;
+  const doc = DATA.doctors.find(d => d.id === currentUser.doctorId);
+  if (!doc) return;
+  const myAppts = DATA.appointments.filter(a => a.doctorId === doc.id);
+  const uniquePatients = [...new Map(myAppts.map(a => [a.patient + a.cccd, a])).values()];
+  const sel = document.getElementById('recordPatientSelect');
+  sel.innerHTML = '<option value="">-- Chọn bệnh nhân --</option>' +
+    uniquePatients.map(a => `<option value="${a.id}">${a.patient} (CCCD: ${a.cccd || 'Không có'})</option>`).join('');
+}
+
+function renderPatientRecord() {
+  const apptId = document.getElementById('recordPatientSelect').value;
+  if (!apptId) { document.getElementById('patientRecordDetail').innerHTML = ''; return; }
+  const appt = DATA.appointments.find(a => a.id === apptId);
+  if (!appt) return;
+  
+  const historyHtml = renderMedicalHistory(appt.email);
+
+  const v = appt.vitals || {};
+  document.getElementById('patientRecordDetail').innerHTML = `
+    <div class="card" style="border: 1px solid var(--n200);">
+      <h3>${appt.patient}</h3>
+      <p style="color:var(--n500);font-size:13px">CCCD: ${appt.cccd || '-'} | SĐT: ${appt.phone} | Email: ${appt.email}</p>
+      <p style="margin-top:8px"><strong>Triệu chứng đợt này:</strong> ${appt.symptoms}</p>
+      
+      <h4 style="margin-top:14px; font-size:14px; color:var(--pr);">📋 Lịch sử bệnh án (Hệ thống)</h4>
+      <div style="margin: 8px 0;">${historyHtml}</div>
+
+      <div class="vitals-grid" style="margin-top:12px">
+        <div class="vital-item"><div class="vital-lbl">Chiều cao</div><div class="vital-val">${v.height || '-'} cm</div></div>
+        <div class="vital-item"><div class="vital-lbl">Cân nặng</div><div class="vital-val">${v.weight || '-'} kg</div></div>
+        <div class="vital-item"><div class="vital-lbl">Huyết áp</div><div class="vital-val">${v.bloodPressure || '-'}</div></div>
+        <div class="vital-item"><div class="vital-lbl">Nhiệt độ</div><div class="vital-val">${v.temperature || '-'}°C</div></div>
+        <div class="vital-item"><div class="vital-lbl">Nhịp tim</div><div class="vital-val">${v.heartRate || '-'} bpm</div></div>
+        <div class="vital-item"><div class="vital-lbl">Dị ứng</div><div class="vital-val">${v.allergies || 'Không rõ'}</div></div>
+      </div>
+      ${appt.labImage ? `<div style="margin-top:12px"><strong>Ảnh xét nghiệm:</strong><br><img src="${appt.labImage}" style="max-width:200px;border-radius:8px"></div>` : ''}
+      <div class="fg" style="margin-top:16px"><div class="fl">Chẩn đoán hiện tại</div><input class="fi" id="recDiagnosis" value="${appt.diagnosis || ''}" onchange="updateRecordField('${appt.id}','diagnosis',this.value)"></div>
+      <div class="fg"><div class="fl">Đơn thuốc kê đơn <small style="color:var(--n500); font-weight:normal;">(Mỗi loại thuốc nhập một dòng)</small></div><textarea class="fi" id="recPrescription" rows="3" onchange="updateRecordField('${appt.id}','prescription',this.value)" style="width:100%">${appt.prescription || ''}</textarea></div>
+      <button class="btn btn-accent btn-sm" onclick="printPrescription('${appt.id}')">🖨️ In đơn thuốc</button>
+    </div>`;
+}
+
+function renderMedicalHistory(patientEmail) {
+  const history = DATA.medicalHistory.filter(h => h.patientEmail === patientEmail);
+  if (!history.length) return '<p style="color:var(--n500);padding:4px; font-size:13px; font-style:italic;">Chưa có dữ liệu hồ sơ bệnh án cũ</p>';
+  
+  return history.map(h => `
+    <div class="history-card">
+      <div class="history-date">📅 ${h.createdAt.split('T')[0]}</div>
+      <div class="history-diag">🩺 Chẩn đoán: ${h.diagnosis}</div>
+      <div class="history-meds">💊 Đơn thuốc: ${h.medications.join(', ')}</div>
+      ${h.followUpDate ? `<div class="history-follow">🔄 Ngày tái khám: ${h.followUpDate}</div>` : ''}
+      <div style="font-size:11px;color:var(--n500);margin-top:4px">... Ghi chú từ phòng khám</div>
+    </div>
+  `).join('');
+}
+
+function updateRecordField(apptId, field, value) {
+  const appt = DATA.appointments.find(a => a.id === apptId);
+  if (appt) { 
+    appt[field] = value; 
+    
+    if(field === 'diagnosis' && value.trim() !== "") {
+       const exists = DATA.medicalHistory.some(m => m.appointmentId === apptId);
+       if(!exists) {
+          DATA.medicalHistory.push({
+             id: 'H' + (DATA.medicalHistory.length + 1).toString().padStart(3, '0'),
+             patientEmail: appt.email,
+             appointmentId: apptId,
+             diagnosis: value,
+             medications: appt.prescription ? appt.prescription.split('\n').filter(Boolean) : [],
+             notes: 'Cập nhật trực tiếp từ phòng khám',
+             createdAt: new Date().toISOString()
+          });
+       } else {
+          const histItem = DATA.medicalHistory.find(m => m.appointmentId === apptId);
+          if(histItem) histItem.diagnosis = value;
+       }
+    }
+    
+    if(field === 'prescription') {
+       const histItem = DATA.medicalHistory.find(m => m.appointmentId === apptId);
+       if(histItem) histItem.medications = value.split('\n').filter(Boolean);
+    }
+    saveData(); 
+  }
+}
+
+function printPrescription(apptId) {
+  const appt = DATA.appointments.find(a => a.id === apptId);
+  if (!appt) return;
+  const doc = DATA.doctors.find(d => d.id === appt.doctorId);
+  const w = window.open('', '_blank', 'width=600,height=500');
+  w.document.write(`
+    <html><head><title>Đơn thuốc - ${appt.patient}</title>
+    <style>body{font-family:sans-serif;padding:40px}h1{color:#1a56a0}p{margin:8px 0}.line{border-top:1px solid #ccc;margin:16px 0}</style></head>
+    <body>
+      <h1>🏥 DoctorConnect - Đơn Thuốc</h1>
+      <p><strong>Bệnh nhân:</strong> ${appt.patient}</p>
+      <p><strong>CCCD:</strong> ${appt.cccd || 'Chưa cung cấp'}</p>
+      <p><strong>Bác sĩ:</strong> ${doc?.name || ''}</p>
+      <p><strong>Ngày khám:</strong> ${appt.date} ${appt.time}</p>
+      <p><strong>Triệu chứng:</strong> ${appt.symptoms}</p>
+      <div class="line"></div>
+      <p><strong>Chẩn đoán:</strong> ${appt.diagnosis || 'Chưa có'}</p>
+      <p><strong>Đơn thuốc:</strong></p>
+      <pre style="background:#f8f8f8;padding:12px;border-radius:8px">${appt.prescription || 'Chưa kê đơn'}</pre>
+      <p style="margin-top:24px;font-style:italic">© 2026 DoctorConnect</p>
+    </body></html>`);
+  w.document.close();
+  w.print();
+}
+
+// ─── SỔ SỨC KHỎE ĐIỆN TỬ DÀNH CHO BỆNH NHÂN ĐĂNG NHẬP ───
+function renderPatientHealthPortal() {
+  const container = document.getElementById('patientHealthRecordContainer');
+  if(!currentUser || currentUser.role !== 'Patient') {
+     container.innerHTML = `<p style="color:var(--n500); font-style:italic;">Vui lòng đăng nhập bằng tài khoản Bệnh nhân để xem lịch sử khám.</p>`;
+     return;
+  }
+  
+  const histories = DATA.medicalHistory.filter(h => h.patientEmail === currentUser.email);
+  if(!histories.length) {
+     container.innerHTML = `
+      <div class="card" style="text-align:center; padding:40px; color:var(--n500);">
+         <span style="font-size:48px;">🔍</span>
+         <p style="margin-top:12px;">Bạn chưa có bệnh án điện tử nào lưu trên hệ thống.</p>
+      </div>`;
+     return;
+  }
+  
+  container.innerHTML = histories.map(h => {
+     const appt = DATA.appointments.find(a => a.id === h.appointmentId);
+     const doc = appt ? DATA.doctors.find(d => d.id === appt.doctorId) : null;
+     return `
+       <div class="card" style="border-left: 5px solid var(--teal);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+             <span style="font-weight:800; font-size:15px; color:var(--pr);">Mã bệnh án: ${h.id} (Lịch hẹn: ${h.appointmentId})</span>
+             <span style="color:var(--n500); font-size:12px; font-weight:700;">📅 Ngày khám: ${h.createdAt.split('T')[0]}</span>
+          </div>
+          <div style="font-size:14px; margin-bottom:6px;"><strong>Bác sĩ phụ trách:</strong> ${doc ? doc.name : 'Hệ thống'} (${doc ? doc.specialty : 'Nội khoa'})</div>
+          <div style="font-size:14px; margin-bottom:6px; color:#ef4444;"><strong>🩺 Kết luận chẩn đoán:</strong> ${h.diagnosis}</div>
+          <div style="background:var(--n50); padding:12px; border-radius:var(--r-sm); margin-top:8px;">
+             <strong style="font-size:13px; color:var(--teal);">💊 Đơn thuốc đính kèm:</strong>
+             <ul style="margin-left:18px; margin-top:4px; font-size:13px;">
+                ${h.medications.map(m => `<li>${m}</li>`).join('')}
+             </ul>
+          </div>
+       </div>
+     `;
+  }).join('');
+}
+
+// ─── DOC STATS ───
+function renderDocStats() {
+  if (!currentUser || !isDoctor()) return;
+  const doc = DATA.doctors.find(d => d.id === currentUser.doctorId);
+  if (!doc) return;
+  const myAppts = DATA.appointments.filter(a => a.doctorId === doc.id);
+  const confirmed = myAppts.filter(a => a.status === 'confirmed').length;
+  const pending = myAppts.filter(a => a.status === 'pending').length;
+  const total = myAppts.length;
+  document.getElementById('docStatsGrid').innerHTML = `
+    <div class="stat-card"><div class="s-val">${total}</div><div class="s-lbl">Tổng lịch hẹn của tôi</div></div>
+    <div class="stat-card"><div class="s-val" style="color:var(--pr)">${confirmed}</div><div class="s-lbl">Đã xác nhận</div></div>
+    <div class="stat-card"><div class="s-val" style="color:#d97706">${pending}</div><div class="s-lbl">Chờ xác nhận</div></div>`;
+  const pct = total ? Math.round(confirmed / total * 100) : 0;
+  document.getElementById('docStatsBar').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--n500);margin-bottom:6px"><span>Đã xác nhận</span><span>${pct}%</span></div>
+    <div style="height:10px;background:var(--n200);border-radius:5px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--pr),var(--pr-light));border-radius:5px"></div></div>
+    <div style="font-size:13px;color:var(--n500)">Phí khám trung bình: <strong style="color:var(--n900)">${(doc.fee || 0).toLocaleString()}đ / lần</strong></div>`;
+}
+
+// ─── HAVERSINE ───
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// ─── STEP 1: CLINICS & GOOGLE MAPS ───
+function renderClinics() {
+  const query = document.getElementById('searchClinic').value.trim().toLowerCase();
+  let list = DATA.clinics.map(c => ({ ...c, dist: haversine(USER_LAT, USER_LNG, c.lat, c.lng) })).sort((a, b) => a.dist - b.dist);
+  
+  if(query) {
+     list = list.filter(c => c.name.toLowerCase().includes(query) || c.district.toLowerCase().includes(query));
+  }
+  
+  const grid = document.getElementById('clinicsGrid');
+  if(!list.length) {
+     grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:32px; color:var(--n500);">❌ Không tìm thấy phòng khám phù hợp</div>`;
+     return;
+  }
+
+  grid.innerHTML = list.map((c, i) => `
+    <div class="clinic-card ${c.id === selClinicId ? 'selected' : ''}" onclick="selectClinic('${c.id}')" id="cc-${c.id}">
+      ${i === 0 && !query ? '<div class="clinic-badge-nearest">GẦN NHẤT</div>' : ''}
+      <div style="width:100%;height:72px;border-radius:var(--r-sm);margin-bottom:12px;background:linear-gradient(135deg,var(--pr-pale),#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:36px">${c.emoji}</div>
+      <div class="clinic-name">${c.name}</div>
+      <div style="font-size:12px;color:var(--n500);margin-top:2px">${c.address}, ${c.district}</div>
+      <div class="clinic-meta">
+        <span class="rating-star">★ ${c.rating}</span><span class="clinic-tag">${c.open}–${c.close}</span><span class="dist-badge">${c.dist.toFixed(2)} km</span>
+      </div>
+      <a href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}" 
+         target="_blank" 
+         class="maps-link"
+         onclick="event.stopPropagation();">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        Chỉ đường Maps
+      </a>
+    </div>`).join('');
+}
+
+function selectClinic(id) {
+  selClinicId = id;
+  document.querySelectorAll('.clinic-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('cc-' + id)?.classList.add('selected');
+}
+
+// ─── STEP 2: DOCTORS ───
+function addSymptom(s) {
+  const inp = document.getElementById('symptomInput');
+  inp.value = inp.value ? inp.value + ', ' + s : s;
+  searchDoctors();
+}
+
+function searchDoctors() {
+  const q = document.getElementById('symptomInput').value.trim();
+  const container = document.getElementById('doctorsList');
+  if (!q) { container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--n500)">🔍 Nhập triệu chứng để xem gợi ý bác sĩ</div>'; return; }
+  let docs = DATA.doctors.map(d => {
+    const lower = q.toLowerCase();
+    let score = 0, matched = [];
+    for (const kw of d.keywords) { if (lower.includes(kw)) { score += 2; matched.push(kw); } else if (lower.split(/[\s,]+/).some(w => kw.includes(w) && w.length > 1)) { score += 0.5; } }
+    return { ...d, matchScore: score, matchedKws: matched };
+  }).filter(d => d.matchScore > 0).sort((a, b) => b.matchScore - a.matchScore || b.rating - a.rating);
+  if (selClinicId) { const f = docs.filter(d => d.clinicId === selClinicId); if (f.length) docs = f; }
+  if (!docs.length) { container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--n500)">❌ Không tìm thấy bác sĩ phù hợp</div>'; return; }
+  const maxScore = docs[0].matchScore;
+  container.innerHTML = '<div>' + docs.slice(0, 6).map((d, i) => {
+    const clinic = DATA.clinics.find(c => c.id === d.clinicId);
+    const initials = d.name.split(' ').slice(-2).map(w => w[0]).join('');
+    const pct = Math.round((d.matchScore / maxScore) * 100);
+    return `<div class="doctor-card ${d.id === selDoctorId ? 'selected' : ''}" onclick="selectDoctor('${d.id}')" id="dc-${d.id}">
+      <div class="doctor-avatar ${DA_CLASSES[i % 4]}">${initials}</div>
+      <div style="flex:1">
+        <div class="doctor-name">${d.name}</div><div class="doctor-spec">${d.specialty}</div>
+        <div class="doctor-details"><span>⭐ ${d.rating}</span><span>🏥 ${clinic?.name || ''}</span><span>💰 ${d.fee.toLocaleString()}đ</span><span>📅 ${d.exp} năm KN</span></div>
+        <div class="match-bar"><div class="match-label">Độ phù hợp: ${pct}%</div><div class="match-track"><div class="match-fill" style="width:${pct}%"></div></div></div>
+        ${d.matchedKws.length ? '<div class="match-keywords">' + d.matchedKws.map(k => `<span class="kw-tag">${k}</span>`).join('') + '</div>' : ''}
+      </div></div>`;
+  }).join('') + '</div>';
+}
+
+function selectDoctor(id) {
+  selDoctorId = id;
+  document.querySelectorAll('.doctor-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('dc-' + id)?.classList.add('selected');
+  if (!selClinicId) { const doc = DATA.doctors.find(d => d.id === id); if (doc) selClinicId = doc.clinicId; }
+}
+
+// ─── STEP 3: TIME SLOTS ───
+function goStep(step) {
+  curStep = step;
+  document.querySelectorAll('#stepper .step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`#stepper .step[data-step="${step}"]`).classList.add('active');
+  ['step1','step2','step3','step4'].forEach((id, i) => document.getElementById(id).style.display = (i + 1) === step ? '' : 'none');
+  if (step === 2) { if (!selClinicId && DATA.clinics.length) { selClinicId = DATA.clinics[0].id; } searchDoctors(); }
+  if (step === 3) updateTimeSlots();
+  if (step === 4) renderConfirm();
+}
+
+function updateTimeSlots() {
+  const date = document.getElementById('pDate').value || new Date().toISOString().split('T')[0];
+  document.getElementById('pDate').value = date;
+  const container = document.getElementById('timeSlots');
+  selTime = null;
+  document.getElementById('conflictAlert').style.display = 'none';
+  container.innerHTML = TIME_SLOTS.map(t => {
+    const docBusy = DATA.appointments.some(a => a.doctorId === selDoctorId && a.date === date && a.time === t && a.status !== 'cancelled');
+    return `<div class="time-slot ${docBusy ? 'unavailable' : ''}" onclick="${docBusy ? '' : "selectTime('" + t + "')"}" id="ts-${t.replace(':', '-')}">${t}</div>`;
+  }).join('');
+}
+
+function selectTime(t) {
+  selTime = t;
+  document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+  document.getElementById('ts-' + t.replace(':', '-'))?.classList.add('selected');
+
+  const cccd = document.getElementById('pCCCD').value.trim();
+  const date = document.getElementById('pDate').value;
+  const conflictAlert = document.getElementById('conflictAlert');
+  if (cccd && date && DATA.appointments.some(a => a.cccd === cccd && a.date === date && a.time === t && a.status !== 'cancelled')) {
+    conflictAlert.textContent = '⚠️ Bạn đã có lịch hẹn trùng giờ này!';
+    conflictAlert.style.display = '';
+  } else {
+    conflictAlert.style.display = 'none';
+  }
+}
+
+// ─── STEP 4: CONFIRM ───
+function renderConfirm() {
+  const doc = DATA.doctors.find(d => d.id === selDoctorId);
+  const clinic = DATA.clinics.find(c => c.id === (selClinicId || doc?.clinicId));
+  document.getElementById('confirmSummary').innerHTML = `
+    <strong>🏥 Phòng khám:</strong> ${clinic?.name || ''}<br>
+    <strong>🩺 Bác sĩ:</strong> ${doc?.name || ''} (${doc?.specialty || ''})<br>
+    <strong>📅 Ngày:</strong> ${document.getElementById('pDate').value} <strong>🕐 Giờ:</strong> ${selTime || ''}<br>
+    <strong>💰 Phí khám:</strong> ${(doc?.fee || 0).toLocaleString()}đ`;
+}
+
+// ─── LAB IMAGE PREVIEW ───
+function previewLabImage() {
+  const file = document.getElementById('labFile').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('labPreview').innerHTML = `<img src="${e.target.result}" style="max-width:200px;border-radius:8px;border:2px solid var(--n200)"><br><span style="font-size:11px;color:var(--n500)">${file.name}</span>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+let tempLabImage = null;
+
+function openPaymentGateway() {
+  if (!validateFormFields()) return;
+
+  const doc = DATA.doctors.find(d => d.id === selDoctorId);
+  paymentDoctorFee = doc ? doc.fee : 200000;
+  document.getElementById('paymentAmount').textContent = paymentDoctorFee.toLocaleString() + 'đ';
+  document.getElementById('paymentOverlay').classList.add('open');
+}
+
+function closePayment() {
+  document.getElementById('paymentOverlay').classList.remove('open');
+}
+
+function selectPayment(method, el) {
+  selectedPaymentMethod = method;
+  document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  
+  const banks = {qr:'Vietcombank', momo:'Ví MoMo', vnpay:'VNPay', later:'Tại phòng khám'};
+  document.getElementById('qrLabel').textContent = banks[method];
+  
+  if (method === 'later') {
+    document.getElementById('qrCodeSection').style.display = 'none';
+  } else {
+    document.getElementById('qrCodeSection').style.display = '';
+  }
+}
+
+function confirmPayment() {
+  const methods = {qr:'QR Banking', momo:'Ví MoMo', vnpay:'VNPay', later:'Tiền mặt'};
+  showToast('✅ Thanh toán ' + paymentDoctorFee.toLocaleString() + 'đ qua ' + methods[selectedPaymentMethod] + ' thành công!', 'success');
+  closePayment();
+  confirmBooking();
+}
+
+// ─── VALIDATION LOGIC ───
+const VALIDATORS = {
+  phone: { regex: /^0\d{9}$/, message: 'Số điện thoại phải có đúng 10 chữ số, bắt đầu bằng số 0' },
+  email: { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Email không hợp lệ (VD: abc@domain.com)' },
+  cccd: { regex: /^\d{12}$/, message: 'CCCD phải có đúng 12 ký tự số' }
+};
+
+function validateFieldInline(id, type) {
+  const el = document.getElementById(id);
+  if (!el) return true;
+  const val = el.value.trim();
+  const validator = VALIDATORS[type];
+  
+  if (!val) {
+    el.classList.remove('valid', 'invalid');
+    return false; 
+  }
+  
+  if (validator.regex.test(val)) {
+    el.classList.add('valid');
+    el.classList.remove('invalid');
+    return true;
+  } else {
+    el.classList.add('invalid');
+    el.classList.remove('valid');
+    showToast(validator.message, 'warn');
+    return false;
+  }
+}
+
+function validateFormFields() {
+  const isNameOk = document.getElementById('pName').value.trim() !== "";
+  if(!isNameOk) { showToast("Vui lòng điền họ và tên bệnh nhân", "warn"); return false;}
+  
+  const isPhoneOk = validateFieldInline('pPhone', 'phone');
+  const isEmailOk = document.getElementById('pEmail').value.trim() === "" ? true : validateFieldInline('pEmail', 'email');
+  const isCccdOk = validateFieldInline('pCCCD', 'cccd');
+  
+  return isPhoneOk && isEmailOk && isCccdOk;
+}
+
+// ─── CONFIRM BOOKING ───
+function confirmBooking() {
+  const name = document.getElementById('pName').value.trim();
+  const phone = document.getElementById('pPhone').value.trim();
+  const email = document.getElementById('pEmail').value.trim();
+  const cccd = document.getElementById('pCCCD').value.trim();
+  const symptoms = document.getElementById('pSymptoms').value.trim();
+  const date = document.getElementById('pDate').value;
+
+  if (cccd && DATA.appointments.some(a => a.cccd === cccd && a.status === 'pending')) {
+    showToast('CCCD này đang có lịch hẹn chờ xử lý trên hệ thống!', 'warn');
+    return;
+  }
+
+  tempLabImage = document.getElementById('labPreview').querySelector('img')?.src || null;
+
+  const newAppt = {
+    id: 'A' + (DATA.appointments.length + 1).toString().padStart(3, '0'),
+    patient: name,
+    cccd: cccd,
+    email: email,
+    phone: phone,
+    doctorId: selDoctorId,
+    clinicId: selClinicId || DATA.doctors.find(d => d.id === selDoctorId)?.clinicId || 'C001',
+    date: date,
+    time: selTime,
+    status: 'confirmed',
+    symptoms: symptoms,
+    vitals: {
+      height: document.getElementById('vHeight').value || null,
+      weight: document.getElementById('vWeight').value || null,
+      bloodPressure: document.getElementById('vBP').value || null,
+      temperature: document.getElementById('vTemp').value ? parseFloat(document.getElementById('vTemp').value) : null,
+      heartRate: document.getElementById('vHR').value ? parseInt(document.getElementById('vHR').value) : null,
+      allergies: document.getElementById('vAllergies').value || null
+    },
+    diagnosis: '',
+    prescription: '',
+    labImage: tempLabImage
+  };
+
+  DATA.appointments.push(newAppt);
+  saveData();
+  addAuditLog('BOOK_APPOINTMENT', `Đặt lịch hẹn ${newAppt.id} thành công cho khách hàng ${name}`);
+
+  // Trả về trạng thái cũ rỗng, giữ lại autofill nếu user đang đăng nhập
+  selClinicId = null; selDoctorId = null; selTime = null;
+  document.getElementById('pSymptoms').value = '';
+  document.getElementById('labFile').value = ''; document.getElementById('labPreview').innerHTML = '';
+  ['vHeight','vWeight','vBP','vTemp','vHR','vAllergies'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('.fi').forEach(el => {
+     if(currentUser && (el.id === 'pName' || el.id === 'pPhone' || el.id === 'pEmail' || el.id === 'pCCCD')) return;
+     el.value = ''; el.classList.remove('valid','invalid');
+  });
+  tempLabImage = null;
+
+  showToast('🎉 Hệ thống ghi nhận lịch khám: ' + newAppt.id, 'success');
+  goStep(1);
+  renderClinics();
+}
+
+// ─── APPOINTMENTS PAGE ───
+function renderAppointments() {
+  let apps = [...DATA.appointments];
+  const search = document.getElementById('searchAppt').value.trim().toLowerCase();
+  const status = document.getElementById('filterStatus').value;
+  const doctor = document.getElementById('filterDoctor').value;
+  const date = document.getElementById('filterDate').value;
+
+  if (search) {
+    apps = apps.filter(a =>
+      a.id.toLowerCase().includes(search) ||
+      (a.cccd && a.cccd.includes(search)) ||
+      a.phone.includes(search) ||
+      a.patient.toLowerCase().includes(search) ||
+      a.doctorId.toLowerCase().includes(search) ||
+      (DATA.doctors.find(d => d.id === a.doctorId)?.name.toLowerCase().includes(search))
+    );
+  }
+
+  if (status) apps = apps.filter(a => a.status === status);
+  if (doctor) apps = apps.filter(a => a.doctorId === doctor);
+  if (date) apps = apps.filter(a => a.date === date);
+
+  if (isDoctor() && currentUser.doctorId) {
+    apps = apps.filter(a => a.doctorId === currentUser.doctorId);
+  }
+
+  document.getElementById('apptCount').textContent = `Tổng: ${apps.length} lịch hẹn`;
+  const tbody = document.getElementById('apptTbody');
+  if (!apps.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--n500)">Không tìm thấy lịch hẹn nào</td></tr>'; return; }
+  tbody.innerHTML = apps.map(a => {
+    const doc = DATA.doctors.find(d => d.id === a.doctorId);
+    return `<tr>
+      <td><strong>${a.id}</strong></td>
+      <td>${a.patient}</td>
+      <td>${a.cccd || '-'}</td>
+      <td>${a.phone}</td>
+      <td>${doc?.name || a.doctorId}</td>
+      <td>${a.date}</td>
+      <td>${a.time}</td>
+      <td><span class="status-badge status-${a.status}"><span class="status-dot sd-${a.status}"></span>${a.status==='confirmed'?'Xác nhận':a.status==='pending'?'Chờ':'Hủy'}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="printPrescription('${a.id}')">🖨️</button>
+        ${a.status !== 'cancelled' ? `<button class="btn btn-sm btn-danger" onclick="cancelAppointment('${a.id}')">Hủy</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  const drSel = document.getElementById('filterDoctor');
+  drSel.innerHTML = '<option value="">Tất cả bác sĩ</option>' + DATA.doctors.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+}
+
+function cancelAppointment(id) {
+  if (!confirm('Bạn có chắc chắn muốn hủy lịch hẹn này?')) return;
+  const appt = DATA.appointments.find(a => a.id === id);
+  if (appt) { appt.status = 'cancelled'; saveData(); renderAppointments(); addAuditLog('CANCEL_APPOINTMENT', `Hủy lịch hẹn ${id}`); showToast('Đã hủy lịch hẹn', 'warn'); }
+}
+
+function exportExcel() {
+  let apps = DATA.appointments;
+  if (isDoctor() && currentUser.doctorId) apps = apps.filter(a => a.doctorId === currentUser.doctorId);
+  const data = apps.map(a => ({
+    'Mã LH': a.id,
+    'Bệnh nhân': a.patient,
+    'CCCD': a.cccd || '',
+    'SĐT': a.phone,
+    'Email': a.email,
+    'Bác sĩ': DATA.doctors.find(d => d.id === a.doctorId)?.name || '',
+    'Ngày': a.date,
+    'Giờ': a.time,
+    'Trạng thái': a.status,
+    'Triệu chứng': a.symptoms
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Appointments');
+  XLSX.writeFile(wb, 'lich-hen-' + new Date().toISOString().split('T')[0] + '.xlsx');
+  addAuditLog('EXPORT_EXCEL', 'Xuất Excel danh sách lịch hẹn');
+  showToast('📥 Đã xuất Excel thành công!', 'success');
+}
+
+function printAppointments() {
+  window.print();
+  addAuditLog('PRINT_APPOINTMENTS', 'In danh sách lịch hẹn');
+}
+
+// ─── ADMIN RENDERING & ADVANCED CHARTS ───
+function renderAdmin() {
+  if (!requireRole('Admin')) return;
+  
+  const totalAppts = DATA.appointments.length;
+  const totalDoctors = DATA.doctors.length;
+  const uniquePatients = new Set(DATA.appointments.map(a => a.cccd || a.phone)).size;
+  const totalRevenue = DATA.appointments.filter(a => a.status === 'confirmed').reduce((sum, a) => {
+    const doc = DATA.doctors.find(d => d.id === a.doctorId);
+    return sum + (doc?.fee || 0);
+  }, 0);
+
+  document.getElementById('statTotalAppts').textContent = totalAppts;
+  document.getElementById('statTotalDoctors').textContent = totalDoctors;
+  document.getElementById('statTotalPatients').textContent = uniquePatients;
+  document.getElementById('statTotalRevenue').textContent = totalRevenue.toLocaleString() + 'đ';
+
+  renderMonthlyChart();
+  renderAdminDoctors();
+  renderAdminClinics();
+  renderAdminUsers();
+  renderAuditLog();
+}
+
+function renderMonthlyChart() {
+  const months = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+  const monthly = new Array(12).fill(0);
+  
+  DATA.appointments.forEach(a => {
+    const m = parseInt(a.date.split('-')[1]) - 1;
+    if(m >= 0 && m < 12) monthly[m]++;
+  });
+  
+  const maxAppt = Math.max(...monthly, 1);
+  const chartAppt = document.getElementById('chartMonthlyAppts');
+  if (chartAppt) {
+    chartAppt.innerHTML = monthly.map((v, i) => `
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end">
+        <div style="font-size:10px;font-weight:700;color:var(--n700)">${v}</div>
+        <div style="width:100%;max-width:40px;height:${(v/maxAppt*140)}px;background:linear-gradient(180deg,var(--pr-light),var(--pr));border-radius:6px 6px 0 0;transition:height .5s"></div>
+        <div style="font-size:10px;color:var(--n500)">${months[i]}</div>
+      </div>
+    `).join('');
+  }
+  
+  const specialty = {};
+  DATA.appointments.forEach(a => {
+    const doc = DATA.doctors.find(d => d.id === a.doctorId);
+    if (doc) specialty[doc.specialty] = (specialty[doc.specialty] || 0) + 1;
+  });
+  const chartSpec = document.getElementById('chartSpecialty');
+  if (chartSpec) {
+    const entries = Object.entries(specialty).sort((a,b) => b[1]-a[1]);
+    const maxSpec = Math.max(...entries.map(e=>e[1]), 1);
+    chartSpec.innerHTML = entries.map(([spec, count]) => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="width:90px;font-size:12px;font-weight:600;text-align:right;flex-shrink:0">${spec}</span>
+        <div style="flex:1;height:16px;background:var(--n200);border-radius:10px;overflow:hidden">
+          <div style="height:100%;width:${(count/maxSpec*100)}%;background:linear-gradient(90deg,var(--pr),var(--pr-light));border-radius:10px"></div>
+        </div>
+        <span style="font-size:12px;font-weight:700;width:24px">${count}</span>
+      </div>
+    `).join('');
+  }
+  
+  const docCount = {};
+  DATA.appointments.forEach(a => {
+    docCount[a.doctorId] = (docCount[a.doctorId] || 0) + 1;
+  });
+  const chartDoc = document.getElementById('chartTopDoctors');
+  if (chartDoc) {
+    const entries = Object.entries(docCount).sort((a,b) => b[1]-a[1]).slice(0,5);
+    const maxDoc = Math.max(...entries.map(e=>e[1]), 1);
+    chartDoc.innerHTML = entries.map(([id, count]) => {
+      const doc = DATA.doctors.find(d => d.id === id);
+      return `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="width:80px;font-size:11px;font-weight:600;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${doc?.name||''}">${doc?.name.split(' ').pop()||id}</span>
+          <div style="flex:1;height:16px;background:var(--n200);border-radius:9px;overflow:hidden">
+            <div style="height:100%;width:${(count/maxDoc*100)}%;background:linear-gradient(90deg,var(--ac),var(--ac-light));border-radius:9px"></div>
+          </div>
+          <span style="font-size:11px;font-weight:700;width:20px">${count}</span>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  const confirmed = DATA.appointments.filter(a => a.status === 'confirmed').length;
+  const cancelled = DATA.appointments.filter(a => a.status === 'cancelled').length;
+  const pending = DATA.appointments.filter(a => a.status === 'pending').length;
+  const total = DATA.appointments.length || 1;
+  
+  document.getElementById('barConfirmed').style.width = (confirmed/total*100) + '%';
+  document.getElementById('barCancelled').style.width = (cancelled/total*100) + '%';
+  document.getElementById('barPending').style.width = (pending/total*100) + '%';
+}
+
+function switchAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('#page-admin .btn-sm').forEach(b => b.style.background = 'var(--n100)');
+  document.getElementById('adminTab-' + tab).style.display = '';
+  btn.style.background = 'var(--pr)';
+  btn.style.color = 'white';
+}
+
+// ─── ADMIN: DOCTORS CRUD ───
+function renderAdminDoctors() {
+  const tbody = document.getElementById('adminDoctorsTbody');
+  tbody.innerHTML = DATA.doctors.map(d => `<tr>
+    <td>${d.id}</td><td>${d.name}</td><td>${d.specialty}</td><td>${d.email}</td>
+    <td>${d.exp} năm</td><td>${d.fee.toLocaleString()}đ</td>
+    <td>
+      <button class="btn btn-sm btn-outline" onclick="openDoctorForm('${d.id}')">✏️ Sửa</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteDoctor('${d.id}')">🗑️ Xóa</button>
+    </td></tr>`).join('');
+}
+
+function openDoctorForm(id) {
+  document.getElementById('doctorFormOverlay').classList.add('open');
+  const doc = id ? DATA.doctors.find(d => d.id === id) : null;
+  document.getElementById('doctorFormId').value = id || '';
+  document.getElementById('doctorFormTitle').textContent = id ? 'Sửa bác sĩ' : 'Thêm bác sĩ mới';
+  document.getElementById('dfName').value = doc?.name || '';
+  document.getElementById('dfSpec').value = doc?.specialty || '';
+  document.getElementById('dfEmail').value = doc?.email || '';
+  document.getElementById('dfPhone').value = doc?.phone || '';
+  document.getElementById('dfLicense').value = doc?.license || '';
+  document.getElementById('dfExp').value = doc?.exp || '';
+  document.getElementById('dfFee').value = doc?.fee || '';
+  document.getElementById('dfClinic').innerHTML = DATA.clinics.map(c => `<option value="${c.id}" ${doc?.clinicId === c.id ? 'selected' : ''}>${c.name}</option>`).join('');
+}
+function closeDoctorForm() { document.getElementById('doctorFormOverlay').classList.remove('open'); }
+
+function saveDoctor() {
+  const id = document.getElementById('doctorFormId').value;
+  const data = {
+    name: document.getElementById('dfName').value.trim(),
+    specialty: document.getElementById('dfSpec').value.trim(),
+    email: document.getElementById('dfEmail').value.trim(),
+    phone: document.getElementById('dfPhone').value.trim(),
+    license: document.getElementById('dfLicense').value.trim(),
+    exp: parseInt(document.getElementById('dfExp').value) || 0,
+    fee: parseInt(document.getElementById('dfFee').value) || 0,
+    clinicId: document.getElementById('dfClinic').value
+  };
+  if (!data.name || !data.email) { showToast('Vui lòng điền đầy đủ thông tin', 'warn'); return; }
+
+  if (id) {
+    const idx = DATA.doctors.findIndex(d => d.id === id);
+    if (idx >= 0) { DATA.doctors[idx] = { ...DATA.doctors[idx], ...data }; addAuditLog('EDIT_DOCTOR', `Sửa bác sĩ ${id}`); }
+  } else {
+    const newId = 'D' + (DATA.doctors.length + 1).toString().padStart(3, '0');
+    DATA.doctors.push({ id: newId, ...data, keywords: [], rating: 5.0 });
+    addAuditLog('ADD_DOCTOR', `Thêm bác sĩ ${newId}`);
+  }
+  saveData();
+  closeDoctorForm();
+  renderAdminDoctors();
+  showToast('Đã lưu bác sĩ thành công');
+}
+
+function deleteDoctor(id) {
+  if (!confirm('Xóa bác sĩ ' + id + '? Lịch hẹn liên quan sẽ không bị ảnh hưởng.')) return;
+  DATA.doctors = DATA.doctors.filter(d => d.id !== id);
+  saveData();
+  addAuditLog('DELETE_DOCTOR', `Xóa bác sĩ ${id}`);
+  renderAdminDoctors();
+  showToast('Đã xóa bác sĩ', 'warn');
+}
+
+// ─── ADMIN: CLINICS CRUD ───
+function renderAdminClinics() {
+  const tbody = document.getElementById('adminClinicsTbody');
+  tbody.innerHTML = DATA.clinics.map(c => `<tr>
+    <td>${c.id}</td><td>${c.name}</td><td>${c.address}</td><td>${c.district}</td>
+    <td>${c.open} - ${c.close}</td><td>⭐ ${c.rating}</td>
+    <td>
+      <button class="btn btn-sm btn-outline" onclick="openClinicForm('${c.id}')">✏️ Sửa</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteClinic('${c.id}')">🗑️ Xóa</button>
+    </td></tr>`).join('');
+}
+
+function openClinicForm(id) {
+  document.getElementById('clinicFormOverlay').classList.add('open');
+  const c = id ? DATA.clinics.find(c => c.id === id) : null;
+  document.getElementById('clinicFormId').value = id || '';
+  document.getElementById('clinicFormTitle').textContent = id ? 'Sửa phòng khám' : 'Thêm phòng khám mới';
+  document.getElementById('cfName').value = c?.name || '';
+  document.getElementById('cfAddress').value = c?.address || '';
+  document.getElementById('cfDistrict').value = c?.district || '';
+  document.getElementById('cfPhone').value = c?.phone || '';
+  document.getElementById('cfOpen').value = c?.open || '';
+  document.getElementById('cfClose').value = c?.close || '';
+  document.getElementById('cfLat').value = c?.lat || '';
+  document.getElementById('cfLng').value = c?.lng || '';
+}
+function closeClinicForm() { document.getElementById('clinicFormOverlay').classList.remove('open'); }
+
+function saveClinic() {
+  const id = document.getElementById('clinicFormId').value;
+  const data = {
+    name: document.getElementById('cfName').value.trim(),
+    address: document.getElementById('cfAddress').value.trim(),
+    district: document.getElementById('cfDistrict').value.trim(),
+    phone: document.getElementById('cfPhone').value.trim(),
+    open: document.getElementById('cfOpen').value.trim(),
+    close: document.getElementById('cfClose').value.trim(),
+    lat: parseFloat(document.getElementById('cfLat').value) || 21.0,
+    lng: parseFloat(document.getElementById('cfLng').value) || 105.85,
+    emoji: '🏥'
+  };
+  if (!data.name) { showToast('Vui lòng nhập tên phòng khám', 'warn'); return; }
+
+  if (id) {
+    const idx = DATA.clinics.findIndex(c => c.id === id);
+    if (idx >= 0) { DATA.clinics[idx] = { ...DATA.clinics[idx], ...data, rating: DATA.clinics[idx].rating || 4.5 }; addAuditLog('EDIT_CLINIC', `Sửa phòng khám ${id}`); }
+  } else {
+    const newId = 'C' + (DATA.clinics.length + 1).toString().padStart(3, '0');
+    DATA.clinics.push({ id: newId, ...data, rating: 4.5 });
+    addAuditLog('ADD_CLINIC', `Thêm phòng khám ${newId}`);
+  }
+  saveData();
+  closeClinicForm();
+  renderAdminClinics();
+  showToast('Đã lưu phòng khám thành công');
+}
+
+function deleteClinic(id) {
+  if (!confirm('Xóa phòng khám ' + id + '?')) return;
+  DATA.clinics = DATA.clinics.filter(c => c.id !== id);
+  saveData();
+  addAuditLog('DELETE_CLINIC', `Xóa phòng khám ${id}`);
+  renderAdminClinics();
+  showToast('Đã xóa phòng khám', 'warn');
+}
+
+// ─── ADMIN: USERS CRUD ───
+function renderAdminUsers() {
+  const tbody = document.getElementById('adminUsersTbody');
+  tbody.innerHTML = USERS.map((u, i) => `<tr>
+    <td>${u.username}</td><td>${u.role}</td><td>${u.email}</td><td>${u.createdAt}</td>
+    <td>
+      <button class="btn btn-sm btn-outline" onclick="openUserForm(${i})">✏️ Sửa</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteUser(${i})">🗑️ Xóa</button>
+      <button class="btn btn-sm btn-accent" onclick="resetPassword(${i})">🔑 Reset MK</button>
+    </td></tr>`).join('');
+}
+
+function openUserForm(idx) {
+  document.getElementById('userFormOverlay').classList.add('open');
+  const u = idx !== undefined && idx >= 0 ? USERS[idx] : null;
+  document.getElementById('userFormId').value = idx !== undefined ? idx : '';
+  document.getElementById('userFormTitle').textContent = u ? 'Sửa tài khoản' : 'Thêm tài khoản mới';
+  document.getElementById('ufUsername').value = u?.username || '';
+  document.getElementById('ufPassword').value = u ? '' : '';
+  document.getElementById('ufPassword').placeholder = u ? 'Nhập MK mới (để trống nếu giữ nguyên)' : 'Nhập mật khẩu';
+  document.getElementById('ufRole').value = u?.role || 'Patient';
+  document.getElementById('ufEmail').value = u?.email || '';
+  document.getElementById('ufDoctorId').value = u?.doctorId || '';
+}
+function closeUserForm() { document.getElementById('userFormOverlay').classList.remove('open'); }
+
+async function saveUser() {
+  const idxStr = document.getElementById('userFormId').value;
+  const idx = idxStr !== '' ? parseInt(idxStr) : -1;
+  const inputPass = document.getElementById('ufPassword').value.trim();
+  
+  let currentHash = idx >= 0 ? USERS[idx].passwordHash : '';
+  if(inputPass !== "") {
+     currentHash = await hashPassword(inputPass);
+  } else if (idx < 0) {
+     currentHash = await hashPassword('123456'); 
+  }
+
+  const data = {
+    username: document.getElementById('ufUsername').value.trim(),
+    passwordHash: currentHash,
+    role: document.getElementById('ufRole').value,
+    email: document.getElementById('ufEmail').value.trim(),
+    doctorId: document.getElementById('ufDoctorId').value.trim() || null,
+    createdAt: idx >= 0 ? USERS[idx].createdAt : new Date().toISOString().split('T')[0]
+  };
+  if (!data.username || !data.email) { showToast('Vui lòng điền đầy đủ thông tin', 'warn'); return; }
+
+  if (idx >= 0) {
+    USERS[idx] = { ...USERS[idx], ...data };
+    addAuditLog('EDIT_USER', `Sửa tài khoản ${data.username}`);
+  } else {
+    if (USERS.find(u => u.username === data.username)) { showToast('Username đã tồn tại!', 'error'); return; }
+    USERS.push(data);
+    addAuditLog('ADD_USER', `Thêm tài khoản ${data.username}`);
+  }
+  saveData();
+  closeUserForm();
+  renderAdminUsers();
+  showToast('Đã lưu tài khoản thành công');
+}
+
+function deleteUser(idx) {
+  if (USERS[idx].username === 'admin') { showToast('Không thể xóa tài khoản admin mặc định!', 'error'); return; }
+  if (!confirm('Xóa tài khoản ' + USERS[idx].username + '?')) return;
+  addAuditLog('DELETE_USER', `Xóa tài khoản ${USERS[idx].username}`);
+  USERS.splice(idx, 1);
+  saveData();
+  renderAdminUsers();
+  showToast('Đã xóa tài khoản', 'warn');
+}
+
+async function resetPassword(idx) {
+  USERS[idx].passwordHash = await hashPassword('123456');
+  saveData();
+  addAuditLog('RESET_PASSWORD', `Reset mật khẩu ${USERS[idx].username}`);
+  showToast('Đã reset mật khẩu về 123456', 'success');
+}
+
+function renderAuditLog() {
+  const tbody = document.getElementById('auditTbody');
+  tbody.innerHTML = auditLogs.slice(0, 50).map(l => `
+    <tr><td>${new Date(l.time).toLocaleString('vi-VN')}</td><td>${l.user}</td><td>${l.action}</td><td>${l.detail}</td></tr>
+  `).join('');
+}
+
+// ─── CHANGE PASSWORD ───
+function changePasswordModal() {
+  document.getElementById('changePassOverlay').classList.add('open');
+}
+function closeChangePass() {
+  document.getElementById('changePassOverlay').classList.remove('open');
+  document.getElementById('cpOld').value = '';
+  document.getElementById('cpNew').value = '';
+  document.getElementById('cpConfirm').value = '';
+}
+async function doChangePassword() {
+  const old = document.getElementById('cpOld').value.trim();
+  const newP = document.getElementById('cpNew').value.trim();
+  const confirm = document.getElementById('cpConfirm').value.trim();
+  
+  if (!old || !newP || !confirm) { showToast('Vui lòng nhập đầy đủ', 'warn'); return; }
+  
+  const hashedOld = await hashPassword(old);
+  if (hashedOld !== currentUser.passwordHash) { showToast('Mật khẩu hiện tại không đúng', 'error'); return; }
+  if (newP.length < 6) { showToast('Mật khẩu mới cần ít nhất 6 ký tự', 'warn'); return; }
+  if (newP !== confirm) { showToast('Xác nhận mật khẩu mới không khớp', 'error'); return; }
+  
+  const newHashed = await hashPassword(newP);
+  currentUser.passwordHash = newHashed;
+  const u = USERS.find(u => u.username === currentUser.username);
+  if (u) u.passwordHash = newHashed;
+  
+  saveData();
+  addAuditLog('CHANGE_PASSWORD', `${currentUser.username} đổi mật khẩu`);
+  closeChangePass();
+  showToast('Đã đổi mật khẩu thành công!', 'success');
+}
+
+// ─── AI CHATBOT ───
+const AI_RESPONSES = {
+  'đau đầu|nhức đầu|chóng mặt': {
+    specialty: 'Thần kinh',
+    advice: 'Đau đầu, chóng mặt kéo dài có thể xuất phát từ căng thẳng hoặc mạch máu não. Bạn nên đăng ký khám <b>chuyên khoa Thần kinh</b>.',
+    warning: '⚠️ Nếu đau đầu dữ dội đột ngột kèm mờ mắt, hãy đi bệnh viện cấp cứu.'
+  },
+  'mất ngủ|khó ngủ': {
+    specialty: 'Thần kinh',
+    advice: 'Mất ngủ ảnh hưởng lớn đến hệ miễn dịch. Gợi ý bạn đặt lịch hẹn khám tại <b>chuyên khoa Thần kinh</b>.',
+    warning: ''
+  },
+  'sốt|ho|viêm họng|cảm cúm|mệt mỏi': {
+    specialty: 'Nội tổng quát',
+    advice: 'Triệu chứng hô hấp nhiễm khuẩn thông thường. Gợi ý khám bác sĩ <b>chuyên khoa Nội tổng quát</b>.',
+    warning: '⚠️ Sốt cao liên tục trên 39°C không hạ cần đến cơ sở y tế ngay.'
+  },
+  'đau ngực|khó thở|tim|hồi hộp': {
+    specialty: 'Tim mạch',
+    advice: 'Biểu hiện liên quan đến tuần hoàn. Cần ưu tiên kiểm tra tại chuyên khoa sâu <b>Tim mạch</b> sớm nhất.',
+    warning: '🚨 Nếu đau thắt ngực lan ra vai trái dữ dội, gọi ngay Cấp cứu 115!'
+  },
+  'đau lưng|đau khớp|tê tay|tê chân': {
+    specialty: 'Cơ xương khớp',
+    advice: 'Các dấu hiệu về hệ vận động. Nên chọn đặt lịch tại phòng khám <b>Cơ xương khớp</b>.',
+    warning: ''
+  },
+  'mụn|dị ứng|ngứa|mẩn|da': {
+    specialty: 'Da liễu',
+    advice: 'Kích ứng biểu bì hoặc dị ứng thời tiết. Gợi ý kiểm tra trực tiếp tại <b>Chuyên khoa Da liễu</b>.',
+    warning: ''
+  }
+};
+
+function toggleChatbot() {
+  const box = document.getElementById('chatbotBox');
+  const toggle = document.getElementById('chatbotToggle');
+  if (box.style.display === 'flex') {
+    box.style.display = 'none';
+    toggle.textContent = '💬';
+  } else {
+    box.style.display = 'flex';
+    toggle.textContent = '✕';
+  }
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML += `<div style="max-width:85%;padding:10px 14px;border-radius:16px;font-size:13px;background:var(--pr);color:white;align-self:flex-end">${msg}</div>`;
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+  
+  setTimeout(() => {
+    const response = analyzeSymptomsAi(msg);
+    messages.innerHTML += response;
+    messages.scrollTop = messages.scrollHeight;
+  }, 600);
+}
+
+function analyzeSymptomsAi(msg) {
+  const lower = msg.toLowerCase();
+  let matchedData = null;
+  
+  for (const [pattern, data] of Object.entries(AI_RESPONSES)) {
+    const keywords = pattern.split('|');
+    if (keywords.some(kw => lower.includes(kw))) {
+       matchedData = data;
+       break;
+    }
+  }
+  
+  if (matchedData) {
+    const suggestedDoctors = DATA.doctors.filter(d => d.specialty === matchedData.specialty).map(d => d.name);
+    
+    return `
+      <div style="max-width:85%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.6;background:white;border:1px solid var(--n200);align-self:flex-start">
+        <span style="font-size:10px;background:var(--ac);color:white;padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:4px">🤖 AI</span><br>
+        ${matchedData.advice}<br><br>
+        👨‍⚕️ <b>Bác sĩ chuyên khoa tại hệ thống:</b> ${suggestedDoctors.length ? suggestedDoctors.join(', ') : 'Đang cập nhật'}<br>
+        ${matchedData.warning ? `<br>${matchedData.warning}` : ''}
+        <br><br>
+        <button onclick="showPage('booking'); goStep(2); document.getElementById('symptomInput').value='${msg}'; searchDoctors(); toggleChatbot()" 
+                style="padding:6px 14px;background:var(--pr);color:white;border:none;border-radius:20px;font-size:12px;cursor:pointer;font-weight:700">
+          Đặt lịch ngay →
+        </button>
+      </div>
+    `;
+  }
+  
+  return `
+    <div style="max-width:85%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.6;background:white;border:1px solid var(--n200);align-self:flex-start">
+      <span style="font-size:10px;background:var(--ac);color:white;padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:4px">🤖 AI</span><br>
+      Tôi chưa phân tích được triệu chứng này. Bạn có thể thử nhập từ khóa ngắn gọn hơn như: <i>đau đầu, sốt, mất ngủ, đau khớp,...</i>
+    </div>
+  `;
+}
+// ─── INIT INTERFACES ───
+function init() {
+  loadData();
+  renderClinics();
+  updateTimeSlots();
+
+  // CHẶN NGÀY QUÁ KHỨ: Cấu hình thuộc tính min cho trường chọn lịch khám
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('pDate').value = todayStr;
+  document.getElementById('pDate').min = todayStr;
+
+  if (currentUser) {
+    document.getElementById('headerAuth').style.display = 'none';
+    document.getElementById('headerUser').style.display = 'flex';
+    document.getElementById('headerName').textContent = currentUser.username + ' (' + currentUser.role + ')';
+    document.getElementById('headerAvatar').textContent = currentUser.username.slice(0, 2).toUpperCase();
+    document.getElementById('btnDashboard').onclick = isAdmin() ? () => showPage('admin') : openDashboard;
+    document.getElementById('navAdmin').style.display = isAdmin() ? '' : 'none';
+    document.getElementById('navHealthRecord').style.display = currentUser.role === 'Patient' ? '' : 'none';
+
+    if (currentUser.role === 'Patient' || currentUser.patientName) {
+       document.getElementById('pName').value = currentUser.patientName || '';
+       document.getElementById('pPhone').value = currentUser.patientPhone || '';
+       document.getElementById('pEmail').value = currentUser.email || '';
+       document.getElementById('pCCCD').value = currentUser.patientCccd || '';
+    }
+  }
+
+  // Hook validation blur events
+  document.getElementById('pPhone')?.addEventListener('blur', () => validateFieldInline('pPhone', 'phone'));
+  document.getElementById('pEmail')?.addEventListener('blur', () => validateFieldInline('pEmail', 'email'));
+  document.getElementById('pCCCD')?.addEventListener('blur', () => validateFieldInline('pCCCD', 'cccd'));
+
+  setInterval(saveData, 5000);
+
+  document.querySelectorAll('.header-nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const page = btn.dataset.page;
+      if (page) showPage(page);
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
